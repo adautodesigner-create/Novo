@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova de Modelagem 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: jogo de masmorra dentro da viewport do Blender — direto, encorajador, sem entregar respostas.
+   IDEA: a própria interface do Blender: piso de grade, gizmo de eixos, laranja de seleção.
+   PICTURE: mapa de fases em cubos wireframe que acendem conforme o aluno avança.
+   COLOUR and TYPE: grafite da viewport, laranja de seleção, eixos X/Y/Z vermelho/verde/azul; Russo One + Rubik.
+   LAYOUT: HUD fixo no topo, mapa de fases, um cartão de desafio por vez numa coluna calma. */
+:root{color-scheme:dark;--bg:#232326;--panel:#2f2f33;--panel2:#3a3a3f;--line:#4a4a50;--ink:#ececef;--mute:#a7a7b0;--or:#e87d0d;--x:#ff4a62;--y:#8bd300;--z:#3b93ff;--ok:#8bd300}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;
+background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:32px 32px}
+h1,h2,h3{font-family:"Russo One",Rubik,sans-serif;font-weight:400;line-height:1.1;margin:0 0 .4em;text-wrap:balance}
+button,input{font:inherit}
+.btn{min-height:44px;padding:10px 18px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--or)}.btn:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.btn.pri{background:var(--or);border-color:var(--or);color:#1a1a1a;font-weight:700}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.wrap{max-width:880px;margin:0 auto;padding:16px max(4vw,14px) 60px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hud{position:sticky;top:0;z-index:5;background:#1b1b1ee8;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.hud .in{max-width:880px;margin:0 auto;padding:8px max(4vw,14px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.hud b{font-family:"Russo One";font-weight:400;color:var(--or);font-size:20px}
+.hud .st{display:flex;gap:6px;align-items:baseline;white-space:nowrap}
+.hud .st span{color:var(--mute);font-size:14px}
+.hud .sp{flex:1}
+.hud .btn{min-height:36px;padding:4px 12px;font-size:14px}
+</style>
+<header class="hud hide" id="hud"><div class="in">
+  <div class="st"><span>Aluno</span><strong id="hName"></strong></div>
+  <div class="st"><b id="hXp">0</b><span>XP</span></div>
+  <div class="st"><b id="hTime">00:00</b><span>tempo</span></div>
+  <div class="st"><b id="hHints">0</b><span>dicas</span></div>
+  <div class="sp"></div>
+  <button class="btn" id="bEnd">Professor: encerrar</button>
+</div></header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:20px}
+.hero h1{font-size:clamp(32px,5vw,50px)}
+.hero p{color:var(--mute);max-width:60ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,28px)}
+.field{display:flex;flex-direction:column;gap:6px;margin:14px 0}
+.field input{min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:#1d1d20;color:var(--ink);font-size:16px}
+.rules{margin:0;padding-left:1.2em;color:var(--ink)}.rules li{margin:4px 0}
+.cube svg{width:100%;height:auto;max-height:320px}
+@media(max-width:640px){.hero{grid-template-columns:1fr}.cube{order:-1;max-width:260px;margin:0 auto}}
+</style>
+<main class="wrap" id="scStart">
+  <div class="hero">
+    <div>
+      <h1>A Cripta dos Polígonos</h1>
+      <p>Prova gamificada de Modelagem 3D no Blender. Cada fase mistura perguntas e missões no programa. Ninguém vai te dar a resposta: as dicas te ajudam a pensar, e você descobre fazendo.</p>
+    </div>
+    <div class="cube" aria-hidden="true">
+      <svg viewBox="0 0 300 260">
+        <g stroke-linejoin="round">
+          <polygon points="150,30 250,85 150,140 50,85" fill="#3a3a3f" stroke="#e87d0d" stroke-width="3"/>
+          <polygon points="50,85 150,140 150,240 50,185" fill="#2c2c30" stroke="#e87d0d" stroke-width="3"/>
+          <polygon points="250,85 150,140 150,240 250,185" fill="#343438" stroke="#e87d0d" stroke-width="3"/>
+          <g fill="#fff"><circle cx="150" cy="30" r="5"/><circle cx="250" cy="85" r="5"/><circle cx="50" cy="85" r="5"/><circle cx="150" cy="140" r="5"/><circle cx="50" cy="185" r="5"/><circle cx="250" cy="185" r="5"/><circle cx="150" cy="240" r="5"/></g>
+        </g>
+        <g stroke-width="4" stroke-linecap="round">
+          <line x1="40" y1="235" x2="85" y2="235" stroke="#ff4a62"/><line x1="40" y1="235" x2="40" y2="190" stroke="#3b93ff"/><line x1="40" y1="235" x2="65" y2="215" stroke="#8bd300"/>
+        </g>
+        <g font-family="Rubik" font-size="14" font-weight="700"><text x="90" y="240" fill="#ff4a62">X</text><text x="34" y="184" fill="#3b93ff">Z</text><text x="68" y="210" fill="#8bd300">Y</text></g>
+      </svg>
+    </div>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <h2>Antes de começar</h2>
+    <ul class="rules">
+      <li>Deixe o <strong>Blender aberto</strong> ao lado desta página. As missões práticas pedem que você faça algo no programa e digite o número que aparecer lá.</li>
+      <li>Acertou na primeira tentativa: pontos cheios. Cada erro reduz o valor do desafio.</li>
+      <li>Cada dica custa um pouco de XP. Use quando travar de verdade.</li>
+      <li>O chefão final é avaliado pelo professor, ao vivo. Chame-o quando terminar.</li>
+      <li>Seu progresso fica salvo neste navegador. Se a página fechar, é só abrir de novo.</li>
+    </ul>
+    <div class="field"><label for="iName">Seu nome completo</label><input id="iName" autocomplete="name" maxlength="60"></div>
+    <button class="btn pri" id="bStart">Entrar na cripta</button>
+    <p id="startMsg" style="color:var(--x);min-height:1.5em;margin:8px 0 0"></p>
+  </div>
+</main>
+
+<style>
+.map{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:18px 0}
+.node{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center;font-size:13px;color:var(--mute)}
+.node svg{width:38px;height:38px;display:block;margin:0 auto 4px}
+.node.cur{border-color:var(--or);color:var(--ink);box-shadow:0 0 0 1px var(--or) inset}
+.node.done{color:var(--ink)}.node .pt{display:block;font-weight:700;color:var(--ink)}
+@media(max-width:600px){.map{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--panel2);color:var(--mute);margin-bottom:8px}
+.tag.p{background:#e87d0d26;color:#ffb46a}
+.qtext{font-size:18px;margin:0 0 14px}
+.steps{margin:0 0 14px;padding-left:1.3em}.steps li{margin:4px 0}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;min-height:48px;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:#26262a;color:var(--ink);cursor:pointer}
+.opt:hover:not([disabled]){border-color:var(--or)}
+.opt.bad{border-color:var(--x);opacity:.75;cursor:not-allowed}.opt.good{border-color:var(--ok);background:#8bd3001f}
+.fb{margin-top:12px;padding:10px 14px;border-radius:8px;border-left:4px solid var(--x);background:#ff4a6214}
+.fb.okk{border-left-color:var(--ok);background:#8bd30014}
+.hint{margin-top:10px;padding:10px 14px;border-radius:8px;border-left:4px solid var(--z);background:#3b93ff14}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.num{width:160px;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:#1d1d20;color:var(--ink);font-size:16px}
+.small{font-size:14px;color:var(--mute)}
+.warn{margin:12px 0;padding:10px 14px;border-radius:8px;background:#e87d0d22;border:1px solid var(--or)}
+</style>
+<main class="wrap hide" id="scGame">
+  <div class="map" id="map"></div>
+  <div id="timeWarn"></div>
+  <section class="card" id="stage"></section>
+</main>
+
+<style>
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.check input{width:22px;height:22px;margin-top:2px;accent-color:var(--or);flex:none}
+.rub{margin:14px 0;padding:12px 0;border-top:1px solid var(--line)}
+.rub h3{font-size:17px;font-family:Rubik;font-weight:700}
+.lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.lv button{min-height:64px;padding:6px;border-radius:8px;border:1px solid var(--line);background:#26262a;color:var(--ink);font-size:13px;cursor:pointer;text-align:left}
+.lv button b{display:block;font-size:16px;color:var(--or)}
+.lv button.on{border-color:var(--or);background:#e87d0d2e}
+@media(max-width:600px){.lv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main class="wrap hide" id="scBoss"><section class="card" id="bossCard"></section></main>
+
+<style>
+.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.res div{background:var(--panel2);border-radius:10px;padding:12px}
+.res b{display:block;font-family:"Russo One";font-weight:400;font-size:clamp(24px,4vw,34px);color:var(--or)}
+.res span{font-size:14px;color:var(--mute)}
+.big{font-family:"Russo One";font-size:clamp(48px,10vw,80px);color:var(--or);line-height:1}
+@media(max-width:600px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main class="wrap hide" id="scEnd"><section class="card" id="endCard"></section></main>
+
+<style>
+.modal{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal .card{max-width:420px;width:100%}
+</style>
+<div class="modal hide" id="modal"><div class="card">
+  <h2 id="mTitle">Confirmar</h2>
+  <p id="mText" class="small"></p>
+  <div class="field"><label for="mPin">Senha do professor</label><input id="mPin" type="password" autocomplete="off"></div>
+  <p id="mErr" style="color:var(--x);min-height:1.4em;margin:0"></p>
+  <div class="row"><button class="btn pri" id="mOk">Confirmar</button><button class="btn" id="mCancel">Cancelar</button></div>
+</div></div>
+
+<script>
+{
+/* ====== CONFIGURAÇÃO DO PROFESSOR ====== */
+const CONFIG = {
+  CURSO: 'Modelagem 3D',
+  SENHA: 'profadk',         // senha do professor (rubrica do chefão, encerrar e nova prova)
+  TEMPO_SUGERIDO: 75,       // minutos: depois disso aparece o aviso para ir ao chefão
+  LIBERA_CHEFAO: 55         // minutos: a partir daqui o aluno pode pular direto para o chefão
+};
+const PT_Q = 2, PT_P = 5, PT_BOSS = 25;
+
+/* ====== CONTEÚDO ====== */
+const PHASES = [
+{ name:'Navegação', intro:'Fase 1: antes de construir, aprenda a enxergar a cena.', items:[
+ {t:'q', text:'Na viewport, qual ação <strong>gira a visão</strong> (orbita) ao redor da cena?',
+  opts:[{t:'Segurar o botão do meio do mouse e arrastar',ok:1},
+        {t:'Shift + botão do meio arrastando',fb:'Teste no Blender: a visão gira ou desliza para os lados?'},
+        {t:'Girar a roda do mouse',fb:'A roda muda a distância até a cena. Isso é girar?'},
+        {t:'Clique com o botão direito',fb:'O botão direito abre menus de contexto. Procure outro botão do mouse.'}],
+  hints:['Os três movimentos de câmera (girar, deslizar e aproximar) usam o mesmo botão do mouse.','A diferença entre girar e deslizar é uma tecla segurada junto.'],
+  exp:'Botão do meio: orbita. Shift + meio: desliza (pan). Roda ou Ctrl + meio: zoom.'},
+ {t:'q', text:'Qual tecla do <strong>teclado numérico</strong> mostra a vista de <strong>frente</strong>?',
+  opts:[{t:'Numpad 1',ok:1},{t:'Numpad 7',fb:'Aperte no Blender e veja de onde você está olhando: de frente ou de cima?'},
+        {t:'Numpad 3',fb:'Essa vista mostra um dos lados do objeto. Qual?'},{t:'Numpad 0',fb:'Essa tecla te coloca no olho de um objeto específico da cena.'}],
+  hints:['Pense no teclado numérico como um mapa: as teclas 1, 3 e 7 mostram as três vistas principais.','Ctrl junto com essa tecla mostra o lado oposto (trás).'],
+  exp:'Numpad 1 = frente, 3 = direita, 7 = topo, 0 = câmera. Com Ctrl, você vê o lado oposto.'},
+ {t:'q', text:'Você se perdeu na cena. Qual tecla <strong>enquadra só o objeto selecionado</strong> na tela?',
+  opts:[{t:'Numpad . (ponto)',ok:1},{t:'Home',fb:'Essa tecla enquadra algo, mas é só o selecionado ou é a cena inteira?'},
+        {t:'Numpad 5',fb:'Essa tecla muda o tipo de projeção. Repare no que acontece com as linhas paralelas.'},{t:'Tab',fb:'Tab troca de modo, não mexe na câmera.'}],
+  hints:['É uma tecla do teclado numérico.','Fica bem perto do 0, embaixo, no canto do teclado numérico.'],
+  exp:'Numpad . foca no selecionado. Home enquadra tudo. Numpad 5 alterna entre perspectiva e ortográfica.'},
+ {t:'q', text:'Com o cubo selecionado, você aperta <strong>Tab</strong>. O que muda?',
+  opts:[{t:'Entra no Modo de Edição, onde se mexe em vértices, arestas e faces',ok:1},
+        {t:'Abre o painel lateral de propriedades',fb:'O painel lateral tem outra tecla. Repare no canto superior esquerdo da viewport depois do Tab.'},
+        {t:'Muda para a vista ortográfica',fb:'A câmera continua igual. O que mudou no cubo e no menu do canto superior esquerdo?'},
+        {t:'Duplica o objeto',fb:'Conte quantos cubos há na cena depois do Tab.'}],
+  hints:['Olhe o menu suspenso no canto superior esquerdo da viewport antes e depois de apertar.','Os pontinhos que aparecem nos cantos do cubo são uma pista.'],
+  exp:'Tab alterna entre Object Mode (o objeto inteiro) e Edit Mode (a malha: vértices, arestas e faces).'},
+ {t:'p', text:'Missão: conte a malha do cubo.', steps:['Abra uma cena nova (File > New > General).','Ative as estatísticas: menu <strong>Overlays</strong> > marque <strong>Statistics</strong>.','Selecione o cubo e leia o número de <strong>vértices</strong> (Vertices) no canto da viewport.'],
+  ask:'Quantos vértices tem o cubo padrão?', ans:8, wrong:{6:'Esse é o número de faces. A missão pede vértices.',12:'Esse é o número de arestas. Vértices são os pontos.'},
+  hints:['O menu Overlays fica no topo direito da viewport, no ícone de dois círculos sobrepostos.','Vértices são os pontos dos cantos. Imagine um dado.'],
+  exp:'Estatísticas mostram vértices, arestas, faces e triângulos. Deixe sempre ligado: ajuda a controlar o peso do modelo.'}
+]},
+{ name:'Transformações', intro:'Fase 2: mover, girar e escalar com precisão.', items:[
+ {t:'q', text:'Pelo teclado, qual tecla <strong>escala</strong> (aumenta ou diminui) o objeto?',
+  opts:[{t:'S',ok:1},{t:'G',fb:'Teste: o objeto mudou de tamanho ou de lugar?'},{t:'R',fb:'Teste: o objeto mudou de tamanho ou girou?'},{t:'E',fb:'Essa tecla cria geometria nova no Modo de Edição.'}],
+  hints:['Em inglês: Grab, Rotate e ...?','A tecla é a inicial de "Scale".'],
+  exp:'G move (Grab), R gira (Rotate), S escala (Scale).'},
+ {t:'q', text:'Você apertou <strong>G</strong> e quer mover o objeto <strong>só para cima</strong>. Qual a próxima tecla?',
+  opts:[{t:'Z',ok:1},{t:'Y',fb:'Olhe o gizmo de eixos no canto da viewport: para onde aponta a linha verde?'},
+        {t:'X',fb:'A linha vermelha do gizmo aponta para cima?'},{t:'Shift + Z',fb:'Com Shift a trava se inverte: o objeto se move em todos os eixos MENOS esse.'}],
+  hints:['No Blender, o eixo vertical tem a cor azul.','Confira o gizmo colorido no canto superior direito da viewport.'],
+  exp:'X é vermelho (lados), Y é verde (frente e trás) e Z é azul (altura). Shift + eixo trava tudo menos aquele eixo.'},
+ {t:'q', text:'Por que é importante <strong>aplicar a escala</strong> (Ctrl+A > Scale) antes de usar Bevel ou Solidify?',
+  opts:[{t:'Porque esses modificadores calculam medidas usando a escala do objeto. Com escala diferente de 1, o resultado fica torto ou desigual',ok:1},
+        {t:'Para o objeto ficar menor',fb:'Aplicar a escala não muda o tamanho que você vê. O que muda é o número no painel N.'},
+        {t:'Para conseguir salvar o arquivo',fb:'O arquivo salva normalmente com qualquer escala.'},
+        {t:'Porque senão o objeto não aparece no render',fb:'O render mostra o objeto com qualquer escala. O problema aparece em outro lugar.'}],
+  hints:['Aplique um Bevel num cubo esticado em uma direção só e compare as bordas.','Depois de aplicar, o tamanho continua igual, mas Scale volta para 1.'],
+  exp:'Aplicar a escala "grava" o tamanho na malha e volta Scale para 1. Assim, Bevel, Solidify e outros modificadores funcionam iguais em todas as direções.'},
+ {t:'q', text:'Você quer uma <strong>cópia independente</strong> do objeto, que pode ser editada sem afetar a original. Qual atalho?',
+  opts:[{t:'Shift + D',ok:1},{t:'Alt + D',fb:'Essa cópia fica ligada à original: editar a malha de uma muda a outra.'},
+        {t:'Shift + A',fb:'Esse atalho abre o menu de adicionar objetos novos, não copia o selecionado.'},{t:'Shift + S',fb:'Esse atalho abre um menu circular de encaixe (snap).'}],
+  hints:['É a tecla do "Duplicate".','A tecla que se segura junto é a mesma usada para adicionar objetos.'],
+  exp:'Shift + D duplica de forma independente. Alt + D cria uma cópia vinculada, que compartilha a mesma malha.'},
+ {t:'p', text:'Missão: escala com precisão.', steps:['Use o cubo padrão. Ele tem 2 m de lado.','No Object Mode, aperte <strong>S</strong>, digite <strong>3</strong> e aperte Enter.','Aperte <strong>N</strong> para abrir o painel lateral e procure <strong>Dimensions</strong>.'],
+  ask:'Quanto vale Dimensions X, em metros?', ans:6, wrong:{3:'3 é o valor de Scale. Procure o campo Dimensions, que mostra o tamanho real.',2:'Você confirmou a escala com Enter? Esse é o tamanho original.'},
+  hints:['Dimensions fica no painel N, aba Item, logo abaixo de Scale.','Pense no tamanho original multiplicado pelo valor que você digitou.'],
+  exp:'Scale é um multiplicador. Dimensions é o tamanho real. Depois de Ctrl+A > Scale, Dimensions continua igual e Scale volta para 1.'}
+]},
+{ name:'Componentes', intro:'Fase 3: dentro da malha, cada ponto conta.', items:[
+ {t:'q', text:'No Modo de Edição, as teclas <strong>1, 2 e 3</strong> (do teclado comum) alternam entre:',
+  opts:[{t:'Seleção de vértice, aresta e face',ok:1},{t:'Vistas de frente, lado e topo',fb:'Essas vistas usam o teclado numérico. Aqui é a fileira de números acima das letras.'},
+        {t:'Níveis de subdivisão',fb:'Subdivisão por atalho usa Ctrl junto com o número.'},{t:'Materiais do objeto',fb:'Teste no Edit Mode e olhe os três ícones ao lado do menu de modo.'}],
+  hints:['Teste no Edit Mode e repare nos três ícones pequenos no canto superior esquerdo.','A malha tem três tipos de componente.'],
+  exp:'1 = vértice, 2 = aresta, 3 = face. Os mesmos três ícones ficam no cabeçalho da viewport.'},
+ {t:'q', text:'Como selecionar um <strong>loop inteiro</strong> de arestas que dá a volta no objeto?',
+  opts:[{t:'Alt + clique na aresta',ok:1},{t:'Shift + clique',fb:'Shift + clique acrescenta um item por vez à seleção.'},
+        {t:'Ctrl + clique',fb:'Ctrl + clique seleciona o caminho mais curto entre dois pontos. Não dá a volta.'},{t:'Clique duplo',fb:'Teste: o clique duplo seleciona o anel inteiro?'}],
+  hints:['É uma tecla modificadora segurada enquanto clica.','É a mesma tecla de Alt + D e Alt + H.'],
+  exp:'Alt + clique seleciona o loop. Shift + Alt + clique adiciona outro loop à seleção.'},
+ {t:'q', text:'Com <strong>Face Orientation</strong> ligado nos Overlays, algumas faces aparecem <strong>vermelhas</strong>. Isso indica:',
+  opts:[{t:'Normais viradas para dentro (invertidas)',ok:1},{t:'Faces selecionadas',fb:'Seleção no Blender é laranja, não vermelha.'},
+        {t:'Material com erro',fb:'Face Orientation ignora os materiais. Ele mostra para onde cada face "olha".'},{t:'Faces que não vão renderizar',fb:'Elas renderizam, mas podem dar problema na luz, no Solidify e na impressão 3D.'}],
+  hints:['Face Orientation mostra para que lado cada face aponta.','Azul é o lado certo, o de fora.'],
+  exp:'Azul = normal para fora; vermelho = para dentro. Para corrigir: selecione tudo no Edit Mode e use Shift + N (Recalculate Outside).'},
+ {t:'q', text:'Qual tipo de face deixa a malha mais limpa e com boa subdivisão?',
+  opts:[{t:'Quads (faces de 4 lados)',ok:1},{t:'Triângulos',fb:'Funcionam, mas criam pontos ruins ao subdividir.'},
+        {t:'N-gons (5 lados ou mais)',fb:'N-gons deformam e sombreiam mal quando são subdivididos.'},{t:'Tanto faz',fb:'Aplique um Subdivision e compare uma face de 4 lados com uma de 6.'}],
+  hints:['O cubo padrão já é feito desse tipo de face.','Conte os lados de uma face do cubo.'],
+  exp:'Quads subdividem de forma previsível e formam loops. Triângulos e n-gons servem em áreas planas que não vão deformar.'},
+ {t:'p', text:'Missão: abra uma caixa.', steps:['Cena nova com o cubo padrão. Entre no <strong>Edit Mode</strong> (Tab).','Mude para seleção de <strong>face</strong> e selecione só a face de cima.','Apague só a face: <strong>X > Faces</strong>. Confira nas estatísticas.'],
+  ask:'Quantas faces o objeto tem agora?', ans:5, wrong:{6:'Nada foi apagado? Confira se você confirmou X > Faces.',0:'Você apagou tudo? Selecione só a face de cima antes do X.',1:'Isso é a seleção. Olhe o total de faces, não o selecionado.'},
+  hints:['No Edit Mode, as estatísticas mostram selecionado/total. Use o total.','Se apagar vértices em vez de faces, as faces vizinhas vão junto.'],
+  exp:'No menu X, a opção que você escolhe decide o que some. Apagar faces deixa as arestas e os vértices em volta.'}
+]},
+{ name:'Ferramentas', intro:'Fase 4: as ferramentas que constroem formas.', items:[
+ {t:'q', text:'Para criar uma <strong>borda interna</strong> numa face (como a moldura de uma janela), sem tirar a face do lugar:',
+  opts:[{t:'I (Inset)',ok:1},{t:'E (Extrude)',fb:'Extrude puxa a face e cria volume. Aqui a face precisa continuar no mesmo plano.'},
+        {t:'Ctrl + B (Bevel)',fb:'Bevel chanfra arestas. Aqui o objetivo é uma moldura dentro da face.'},{t:'K (Knife)',fb:'Daria para fazer com a faca, mas com muito trabalho. Existe uma ferramenta própria para isso.'}],
+  hints:['O nome da ferramenta em inglês quer dizer "inserir para dentro".','Teste com uma face selecionada e mova o mouse para o centro dela.'],
+  exp:'Inset (I) cria uma face menor dentro da original, cercada por faces novas. É muito usado antes de extrudar janelas e painéis.'},
+ {t:'q', text:'Para <strong>chanfrar ou arredondar</strong> uma aresta de quina viva:',
+  opts:[{t:'Ctrl + B',ok:1},{t:'Ctrl + R',fb:'Esse atalho corta loops novos, mas não arredonda a quina.'},{t:'M',fb:'Esse atalho junta vértices.'},{t:'F',fb:'Esse atalho cria faces ou arestas entre os vértices selecionados.'}],
+  hints:['O nome da ferramenta em inglês é Bevel.','Depois de apertar, a roda do mouse aumenta os segmentos.'],
+  exp:'Ctrl + B faz Bevel na aresta. A roda do mouse controla os segmentos, e mais segmentos deixam a borda mais redonda.'},
+ {t:'q', text:'Dois vértices deveriam ser <strong>um só</strong>. Você seleciona os dois e aperta:',
+  opts:[{t:'M (Merge)',ok:1},{t:'J',fb:'J liga os vértices com uma aresta, mas eles continuam sendo dois.'},
+        {t:'F',fb:'F cria uma aresta entre eles. Ainda são dois pontos.'},{t:'X',fb:'X apaga, e aí não sobra nenhum.'}],
+  hints:['Em inglês, "juntar" é merge.','O menu que abre pergunta onde os pontos vão se encontrar: centro, cursor, primeiro, último...'],
+  exp:'M abre o Merge: At Center, At Cursor, At First, At Last ou By Distance (para limpar vértices duplicados).'},
+ {t:'q', text:'Para desenhar um <strong>corte livre</strong> sobre as faces, criando arestas onde você clicar:',
+  opts:[{t:'K (Knife)',ok:1},{t:'Ctrl + R',fb:'Loop Cut só corta anéis que dão a volta. Você não escolhe onde cada ponto fica.'},
+        {t:'I',fb:'Inset cria uma moldura, não um corte livre.'},{t:'Shift + D',fb:'Esse atalho duplica.'}],
+  hints:['Pense numa ferramenta de cozinha.','Depois de clicar os pontos, confirme com Enter.'],
+  exp:'Knife (K) corta onde você clica. Confirme com Enter. Segurar C trava o corte em ângulos.'},
+ {t:'p', text:'Missão: erguer uma torre.', steps:['Cena nova com o cubo padrão (2 m). Entre no Edit Mode.','Selecione a <strong>face de cima</strong>.','Aperte <strong>E</strong>, digite <strong>1</strong> e aperte Enter.','Volte ao Object Mode e abra o painel N.'],
+  ask:'Quanto vale Dimensions Z, em metros?', ans:3, wrong:{2:'A altura não mudou? Confirme a extrusão com Enter e volte ao Object Mode para ler.',1:'Esse foi só o valor da extrusão. Dimensions mostra a altura total.',4:'Você extrudou duas vezes? Use Ctrl + Z e repita só uma vez.'},
+  hints:['A extrusão soma altura ao que já existia.','Dimensions Z é a altura total do objeto.'],
+  exp:'Extrude cria geometria nova seguindo a normal da face. Digitar o valor deixa a medida exata.'},
+ {t:'p', text:'Missão: fatiar a caixa.', steps:['Cena nova com o cubo padrão. Edit Mode.','Aperte <strong>Ctrl + R</strong> e pare o mouse sobre uma aresta vertical.','<strong>Antes de clicar</strong>, gire a roda do mouse até ver <strong>3 cortes</strong>.','Clique uma vez e depois clique com o <strong>botão direito</strong> para os cortes ficarem centralizados.'],
+  ask:'Quantas faces o objeto tem agora?', ans:18, wrong:{6:'Os cortes não foram criados. Repita e clique antes do botão direito.',10:'Parece que entrou só 1 corte. Gire a roda antes do primeiro clique.',14:'Parece que entraram 2 cortes. Gire mais uma vez a roda.',12:'Confira se você leu Faces, e não Edges.'},
+  hints:['Os cortes dividem só as 4 faces em volta do anel. As outras 2 não mudam.','Cada face do anel é dividida em uma faixa a mais do que o número de cortes.'],
+  exp:'Loop Cut divide o anel de faces. Com 3 cortes, cada uma das 4 faces vira 4: 16 + 2 = 18. Esses loops dão controle para o Bevel e o Subdivision.'}
+]},
+{ name:'Modificadores', intro:'Fase 5: efeitos não destrutivos que trabalham por você.', items:[
+ {t:'q', text:'Você modelou <strong>metade</strong> de um objeto simétrico. Qual modificador completa o outro lado?',
+  opts:[{t:'Mirror',ok:1},{t:'Array',fb:'Array repete o objeto em fileira, sem espelhar.'},{t:'Solidify',fb:'Solidify dá espessura às faces.'},{t:'Bevel',fb:'Bevel arredonda as bordas.'}],
+  hints:['Em português, o nome dele é "espelho".','Ele aparece na categoria Generate.'],
+  exp:'Mirror espelha a malha num eixo. Ligue Clipping para os vértices do centro não atravessarem o meio.'},
+ {t:'q', text:'O lado espelhado aparece <strong>longe ou sobreposto</strong> de forma estranha. Qual a causa mais provável?',
+  opts:[{t:'A origem do objeto não está no centro da simetria',ok:1},{t:'A malha tem poucos vértices',fb:'O espelho funciona com qualquer quantidade de vértices.'},
+        {t:'O material está errado',fb:'Materiais não mudam a posição da cópia.'},{t:'Falta um Subdivision',fb:'Subdivision só suaviza. Não decide onde fica o espelho.'}],
+  hints:['O Mirror espelha em relação a um ponto do objeto.','É aquele pontinho laranja no objeto selecionado.'],
+  exp:'O Mirror usa a origem (ou um Mirror Object) como centro. Ajuste a origem ou modele a metade a partir do ponto zero.'},
+ {t:'q', text:'Na pilha, o <strong>Subdivision</strong> está em cima e o <strong>Mirror</strong> embaixo. No meio aparece uma "costura" feia. O que fazer?',
+  opts:[{t:'Mover o Mirror para cima do Subdivision',ok:1},{t:'Aumentar os níveis do Subdivision',fb:'Mais níveis deixam a costura mais lisa, mas ela continua lá.'},
+        {t:'Aplicar a escala',fb:'A escala não é o problema. Pense na ordem em que os efeitos são calculados.'},{t:'Apagar o Mirror',fb:'Aí some o outro lado do modelo.'}],
+  hints:['A pilha é calculada de cima para baixo.','O objeto precisa ser inteiro antes de ser suavizado.'],
+  exp:'Os modificadores rodam de cima para baixo. Primeiro se espelha e depois se suaviza; assim, o centro é suavizado como uma peça só.'},
+ {t:'q', text:'Um <strong>plano</strong> (folha sem espessura) precisa virar uma <strong>parede grossa</strong>. Qual modificador?',
+  opts:[{t:'Solidify',ok:1},{t:'Subdivision Surface',fb:'Subdivision só suaviza. A folha continua fina.'},{t:'Array',fb:'Array repete o objeto, mas cada cópia continua fina.'},{t:'Mirror',fb:'Mirror duplica, mas continua sem espessura.'}],
+  hints:['O nome dele lembra "solidificar".','Tem um campo chamado Thickness.'],
+  exp:'Solidify dá espessura (Thickness). Com escala aplicada, a espessura fica igual em todo o objeto.'},
+ {t:'p', text:'Missão: suavizar o cubo.', steps:['Cena nova com o cubo padrão. Fique no Object Mode.','Adicione <strong>Subdivision Surface</strong> (Add Modifier > Generate).','Coloque <strong>Levels Viewport = 2</strong>.','Aplique o modificador: na seta ao lado do nome, escolha <strong>Apply</strong> (ou Ctrl + A com o mouse sobre ele).'],
+  ask:'Quantas faces o objeto tem agora?', ans:96, wrong:{24:'Esse é o resultado do nível 1. Confira Levels Viewport.',6:'O modificador foi aplicado? As estatísticas ainda mostram a malha original.',384:'Esse é o nível 3. Confira Levels Viewport.'},
+  hints:['Cada nível divide cada face em 4.','Faça a conta a partir das 6 faces originais: um nível, depois outro.'],
+  exp:'Cada nível multiplica as faces por 4: 6 → 24 → 96. Por isso, níveis altos deixam o arquivo pesado rápido.'},
+ {t:'p', text:'Missão: fileira de lápides.', steps:['Cena nova com o cubo padrão.','Adicione <strong>Array</strong> e mude <strong>Count</strong> para <strong>4</strong>. Deixe Relative Offset como está.','Aplique o modificador e abra o painel N.'],
+  ask:'Quanto vale Dimensions X, em metros?', ans:8, wrong:{2:'O Array foi aplicado? Confira se Count está em 4.',4:'4 é a quantidade de cópias. Dimensions mostra o comprimento total.',6:'Parece que Count ficou em 3.'},
+  hints:['Com Relative Offset 1, cada cópia encosta na anterior.','Some o tamanho de cada cubo pela quantidade de cubos.'],
+  exp:'Relative Offset usa o tamanho do próprio objeto como distância: 4 cubos de 2 m = 8 m. Ótimo para cercas, degraus e fileiras.'}
+]}
+];
+
+const BOSS = {
+ options:['Lápide com inscrição em relevo','Caixão com tampa','Lanterna ou castiçal assombrado','Peça do Onitama (Mestre ou Aprendiz)'],
+ checklist:['Começou de uma forma primitiva (cubo, cilindro...)','Usou pelo menos 3 ferramentas de edição (Extrude, Inset, Loop Cut, Bevel, Knife, Merge)','Usou pelo menos 2 modificadores','Escala aplicada (Scale = 1, 1, 1)','Normais azuis no Face Orientation','Objeto renomeado e arquivo salvo com seu nome'],
+ rubric:[
+  {n:'Forma',d:['Nada reconhecível','Esboço básico','Reconhecível','Detalhado e bem proporcionado']},
+  {n:'Ferramentas de edição',d:['Nenhuma','1 ferramenta','2 ferramentas','3 ou mais, com propósito']},
+  {n:'Modificadores',d:['Nenhum','1 modificador','2 modificadores','2 ou mais, na ordem certa']},
+  {n:'Malha limpa',d:['Muitos problemas','Normais ou faces com erro','Poucos detalhes a corrigir','Normais azuis e quads']},
+  {n:'Organização',d:['Nada feito','1 item','2 itens','Nome, escala aplicada e arquivo salvo']}
+ ]
+};
+
+/* ====== ESTADO ====== */
+const KEY = 'prova3d_cripta_v1';
+let S = load() || fresh();
+function fresh(){ return {name:'',start:0,ph:0,it:0,res:{},hints:0,boss:null,bossPick:null,checks:[],ended:0,sent:0,ord:{}}; }
+function shuffle(n){ const a=[...Array(n).keys()]; for(let i=n-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function load(){ try{ const v = localStorage.getItem(KEY); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const k = (p,i) => p + '-' + i;
+const r = (st) => st || {w:0,h:0,done:0,pts:0,fail:0,bad:[],hs:0};
+
+function mult(it, st){
+  const tbl = it.t==='q' ? [1,.5,.25,0] : [1,.6,.3,0];
+  const pen = it.t==='q' ? .25 : .2;
+  return Math.max(0, (tbl[Math.min(st.w,3)]) - pen*st.hs);
+}
+function totals(){
+  let teo=0, pra=0;
+  PHASES.forEach((ph,p)=>ph.items.forEach((it,i)=>{ const st=S.res[k(p,i)]; if(st&&st.done){ if(it.t==='q') teo+=st.pts; else pra+=st.pts; } }));
+  let boss=0; if(S.boss){ boss = S.boss.reduce((a,b)=>a+b,0) / (BOSS.rubric.length*3) * PT_BOSS; }
+  teo=Math.round(teo*10)/10; pra=Math.round(pra*10)/10; boss=Math.round(boss*10)/10;
+  const total=Math.round((teo+pra+boss)*10)/10;
+  return {teo,pra,boss,total};
+}
+function phasePts(p){ return PHASES[p].items.reduce((a,it,i)=>{const st=S.res[k(p,i)];return a+(st&&st.done?st.pts:0);},0); }
+function mins(){ return S.start ? (Date.now()-S.start)/60000 : 0; }
+
+/* ====== TELAS ====== */
+function show(id){ ['scStart','scGame','scBoss','scEnd'].forEach(x=>$(x).classList.toggle('hide',x!==id)); $('hud').classList.toggle('hide',id==='scStart'); window.scrollTo(0,0); }
+
+function hud(){
+  $('hName').textContent = S.name;
+  $('hXp').textContent = Math.round(totals().total*10)/10;
+  $('hHints').textContent = S.hints;
+  const m = Math.floor(mins()), s = Math.floor((mins()*60)%60);
+  $('hTime').textContent = String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+
+const ICON = (c) => `<svg viewBox="0 0 40 40"><polygon points="20,4 36,13 20,22 4,13" fill="none" stroke="${c}" stroke-width="2"/><polygon points="4,13 20,22 20,38 4,29" fill="none" stroke="${c}" stroke-width="2"/><polygon points="36,13 20,22 20,38 36,29" fill="none" stroke="${c}" stroke-width="2"/></svg>`;
+function map(){
+  const nodes = PHASES.map((ph,p)=>{
+    const cls = p<S.ph ? 'done' : p===S.ph ? 'cur' : '';
+    const col = p<S.ph ? '#8bd300' : p===S.ph ? '#e87d0d' : '#5a5a62';
+    return `<div class="node ${cls}">${ICON(col)}${esc(ph.name)}${p<S.ph?`<span class="pt">${Math.round(phasePts(p)*10)/10} XP</span>`:''}</div>`;
+  });
+  const bc = S.ph>=PHASES.length ? '#e87d0d' : '#5a5a62';
+  nodes.push(`<div class="node ${S.ph>=PHASES.length?'cur':''}">${ICON(bc)}Chefão</div>`);
+  $('map').innerHTML = nodes.join('');
+}
+
+function timeWarn(){
+  const m = mins(); let h='';
+  if(S.ph < PHASES.length && m >= CONFIG.LIBERA_CHEFAO){
+    h = `<div class="warn">${m>=CONFIG.TEMPO_SUGERIDO?'<strong>O tempo está acabando.</strong> ':''}Você já pode pular para o chefão. Os desafios que faltarem ficam valendo zero. <div class="row" style="margin-top:8px"><button class="btn" id="bSkip">Ir para o chefão</button></div></div>`;
+  }
+  $('timeWarn').innerHTML = h;
+  const b = $('bSkip'); if(b) b.onclick = () => { S.ph = PHASES.length; S.it = 0; save(); route(); };
+}
+
+function stage(){
+  const ph = PHASES[S.ph], it = ph.items[S.it], key = k(S.ph,S.it), st = r(S.res[key]); S.res[key]=st;
+  const n = ph.items.length;
+  const base = it.t==='q' ? PT_Q : PT_P;
+  const worth = Math.round(base*mult(it,st)*100)/100;
+  let h = `<span class="tag ${it.t==='p'?'p':''}">${esc(ph.name)} · ${S.it+1} de ${n} · ${it.t==='q'?'Pergunta':'Missão no Blender'} · vale ${st.done?Math.round(st.pts*100)/100:worth} XP</span>`;
+  if(S.it===0 && !st.done && !st.w && !st.hs) h += `<p class="small" style="margin:0 0 8px">${esc(ph.intro)}</p>`;
+  if(it.t==='q'){
+    h += `<p class="qtext">${it.text}</p><div class="opts">`;
+    S.ord = S.ord || {};
+    if(!S.ord[key] || S.ord[key].length !== it.opts.length){ S.ord[key] = shuffle(it.opts.length); save(); }
+    S.ord[key].forEach(j=>{ const o = it.opts[j];
+      const bad = st.bad.includes(j), good = st.done && o.ok;
+      h += `<button class="opt ${bad?'bad':''} ${good?'good':''}" data-j="${j}" ${bad||st.done?'disabled':''}>${esc(o.t)}</button>`;
+    });
+    h += `</div>`;
+    if(!st.done && st.bad.length){ const last = it.opts[st.bad[st.bad.length-1]]; h += `<div class="fb">Ainda não. ${esc(last.fb||'Releia a pergunta com calma.')}</div>`; }
+  } else {
+    h += `<p class="qtext"><strong>${esc(it.text)}</strong></p><ol class="steps">${it.steps.map(s=>`<li>${s}</li>`).join('')}</ol>`;
+    h += `<p style="margin:0 0 6px">${esc(it.ask)}</p>`;
+    if(!st.done){
+      h += `<div class="row" style="margin-top:4px"><input class="num" id="iNum" inputmode="decimal" aria-label="Sua resposta"><button class="btn pri" id="bNum">Conferir</button></div>`;
+      if(st.w){ h += `<div class="fb">Ainda não. ${esc(st.lastFb||'Refaça os passos com calma e confira onde você leu o número.')} <span class="small">(${3-st.w} tentativa${3-st.w===1?'':'s'} com pontos)</span></div>`; }
+    }
+  }
+  st.hs && it.hints.slice(0,st.hs).forEach((x,j)=>{ h += `<div class="hint"><strong>Dica ${j+1}:</strong> ${esc(x)}</div>`; });
+  if(st.done){
+    h += `<div class="fb okk">${st.fail?'<strong>Desafio encerrado sem pontos.</strong> Reveja o procedimento:':'<strong>Isso aí!</strong>'} ${esc(it.exp)}</div>`;
+    h += `<div class="row"><button class="btn pri" id="bNext">${S.it+1<n?'Próximo desafio':(S.ph+1<PHASES.length?'Próxima fase':'Enfrentar o chefão')}</button></div>`;
+  } else {
+    const left = it.hints.length - st.hs;
+    h += `<div class="row">${left?`<button class="btn" id="bHint">Pedir dica (−${it.t==='q'?25:20}% do valor)</button>`:''}${it.t==='p'&&st.w>=3?`<button class="btn" id="bGive">Seguir sem pontos</button>`:''}</div>`;
+  }
+  $('stage').innerHTML = h;
+
+  $('stage').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const j = +b.dataset.j;
+    if(it.opts[j].ok){ st.pts = base*mult(it,st); st.done=1; }
+    else { st.w++; st.bad.push(j); }
+    save(); render();
+  });
+  const bn = $('bNum');
+  if(bn){
+    const go = ()=>{
+      const raw = $('iNum').value.trim().replace(',', '.').replace(/[^\d.\-]/g,'');
+      if(raw===''){ return; }
+      const v = parseFloat(raw);
+      if(Math.abs(v-it.ans) < 0.01){ st.pts = base*mult(it,st); st.done=1; }
+      else { st.w++; st.lastFb = (it.wrong && it.wrong[v]) || ''; if(st.w>=3) st.lastFb = (st.lastFb?st.lastFb+' ':'') + 'Você pode continuar tentando, mas este desafio já não vale pontos.'; }
+      save(); render();
+    };
+    bn.onclick = go; $('iNum').onkeydown = e => { if(e.key==='Enter') go(); };
+    $('iNum').focus();
+  }
+  const bh = $('bHint'); if(bh) bh.onclick = ()=>{ st.hs++; S.hints++; save(); render(); };
+  const bg = $('bGive'); if(bg) bg.onclick = ()=>{ st.done=1; st.pts=0; st.fail=1; save(); render(); };
+  const bx = $('bNext'); if(bx) bx.onclick = ()=>{ S.it++; if(S.it>=n){ S.ph++; S.it=0; } save(); route(); };
+}
+
+function boss(){
+  let h = `<span class="tag p">Chefão · avaliado pelo professor · vale ${PT_BOSS} XP</span><h2>O Guardião da Cripta</h2>
+  <p>Modele no Blender <strong>uma peça</strong> usando tudo o que você praticou. Escolha a sua:</p><div class="opts">`;
+  BOSS.options.forEach((o,j)=>{ h += `<button class="opt ${S.bossPick===j?'good':''}" data-b="${j}">${esc(o)}</button>`; });
+  h += `</div><h3 style="margin-top:20px;font-size:18px">Checklist antes de chamar o professor</h3>`;
+  BOSS.checklist.forEach((c,j)=>{ h += `<label class="check"><input type="checkbox" data-c="${j}" ${S.checks[j]?'checked':''}><span>${esc(c)}</span></label>`; });
+  h += `<p class="small">Sem respostas prontas aqui: se algo não funcionar, volte às explicações das fases que você já fez.</p>
+  <div class="row"><button class="btn pri" id="bCall" ${S.bossPick===null?'disabled':''}>Terminei: chamar o professor</button></div>`;
+  $('bossCard').innerHTML = h;
+  $('bossCard').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{ S.bossPick=+b.dataset.b; save(); boss(); });
+  $('bossCard').querySelectorAll('[data-c]').forEach(b=>b.onchange=()=>{ S.checks[+b.dataset.c]=b.checked; save(); });
+  $('bCall').onclick = ()=> askOk('Avaliar o chefão','Professor: digite a senha para abrir a rubrica.', rubric);
+}
+
+function rubric(){
+  const sc = S.boss ? S.boss.slice() : BOSS.rubric.map(()=>null);
+  const pick = S.bossPick!==null ? BOSS.options[S.bossPick] : 'Peça não escolhida (encerrada pelo professor)';
+  const draw = ()=>{
+    let h = `<span class="tag p">Rubrica do professor</span><h2>${esc(S.name)}</h2><p class="small">${esc(pick)} · toque em um nível para cada critério.</p>`;
+    BOSS.rubric.forEach((c,i)=>{
+      h += `<div class="rub"><h3>${esc(c.n)}</h3><div class="lv">${c.d.map((d,v)=>`<button data-i="${i}" data-v="${v}" class="${sc[i]===v?'on':''}"><b>${v}</b>${esc(d)}</button>`).join('')}</div></div>`;
+    });
+    const ok = sc.every(v=>v!==null);
+    const pts = ok ? Math.round(sc.reduce((a,b)=>a+b,0)/(BOSS.rubric.length*3)*PT_BOSS*10)/10 : '–';
+    h += `<div class="row"><button class="btn pri" id="bRub" ${ok?'':'disabled'}>Confirmar (${pts} de ${PT_BOSS} XP)</button><button class="btn" id="bRubC">Voltar</button></div>`;
+    $('bossCard').innerHTML = h;
+    $('bossCard').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ sc[+b.dataset.i]=+b.dataset.v; draw(); });
+    $('bRub').onclick = ()=>{ S.boss = sc; S.ended = Date.now(); save(); route(); };
+    $('bRubC').onclick = ()=> boss();
+  };
+  show('scBoss'); draw();
+}
+
+function payload(){
+  const t = totals();
+  const fases = PHASES.map((ph,p)=>ph.name+': '+(Math.round(phasePts(p)*10)/10)).join(' | ');
+  const d = new Date(S.ended||Date.now());
+  return {data:d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}), curso:CONFIG.CURSO, aluno:S.name,
+    teoria:t.teo, pratica:t.pra, chefao:t.boss, total:t.total, nota:Math.round(t.total)/10,
+    dicas:S.hints, minutos:Math.round(((S.ended||Date.now())-S.start)/60000),
+    peca: S.bossPick!==null?BOSS.options[S.bossPick]:'', rubrica:(S.boss||[]).join('-'), fases};
+}
+
+function end(){
+  const t = totals(), P = payload();
+  const txt = [
+    'RESULTADO DA PROVA — ' + P.curso.toUpperCase(),
+    'A Cripta dos Polígonos',
+    '',
+    'Aluno: ' + P.aluno,
+    'Nota: ' + P.nota.toLocaleString('pt-BR') + ' (de 0 a 10)',
+    'Curso: ' + P.curso,
+    'Data: ' + P.data,
+    '',
+    'Detalhes',
+    'Teoria: ' + P.teoria + ' de 40',
+    'Missões no Blender: ' + P.pratica + ' de 35',
+    'Chefão: ' + P.chefao + ' de 25' + (P.peca ? ' (' + P.peca + ')' : ''),
+    'Rubrica do chefão: ' + BOSS.rubric.map((c,i)=>c.n + ' ' + ((S.boss||[])[i] ?? '-')).join(' · '),
+    'Pontos por fase: ' + P.fases,
+    'Dicas usadas: ' + P.dicas + ' · Tempo: ' + P.minutos + ' min'
+  ].join('\r\n');
+  const fname = 'Resultado - ' + P.aluno.replace(/[^\p{L}\p{N} _-]/gu,'').trim() + '.txt';
+  let h = `<span class="tag">Prova concluída</span><h2>${esc(S.name)}</h2>
+   <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><span class="big">${P.nota.toLocaleString('pt-BR')}</span><span class="small">nota de 0 a 10 · ${t.total} de 100 XP</span></div>
+   <div class="res"><div><b>${t.teo}</b><span>Teoria (de 40)</span></div><div><b>${t.pra}</b><span>Missões (de 35)</span></div><div><b>${t.boss}</b><span>Chefão (de 25)</span></div><div><b>${S.hints}</b><span>Dicas usadas</span></div></div>
+   <p id="sendMsg" class="small"></p>
+   <div class="row"><button class="btn pri" id="bSend">Baixar resultado (.txt)</button><button class="btn" id="bCopy">Copiar resultado</button><button class="btn" id="bReset">Nova prova</button></div>`;
+  $('endCard').innerHTML = h;
+  const msg = m => $('sendMsg').textContent = m;
+  const down = ()=>{
+    try{
+      const url = URL.createObjectURL(new Blob(['﻿'+txt],{type:'text/plain;charset=utf-8'}));
+      const a = document.createElement('a'); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url), 4000);
+      S.sent = 1; save(); msg('Arquivo "' + fname + '" salvo na pasta Downloads.');
+    }catch(e){ msg('Não foi possível baixar. Use "Copiar resultado".'); }
+  };
+  const copy = ()=>{ try{ navigator.clipboard.writeText(txt).then(()=>msg('Resultado copiado.'),()=>msg('Não foi possível copiar automaticamente.')); }catch(e){ msg('Não foi possível copiar automaticamente.'); } };
+  $('bSend').onclick = down; $('bCopy').onclick = copy;
+  $('bReset').onclick = ()=> askOk('Nova prova','Isso apaga o progresso deste computador para outro aluno começar.', ()=>{ S=fresh(); save(); route(); });
+  if(!S.sent) down(); else msg('Arquivo "' + fname + '" já foi salvo na pasta Downloads.');
+}
+
+/* ====== CONFIRMAÇÃO ====== */
+let okCb = null;
+function askOk(title, text, cb){ okCb = cb; $('mTitle').textContent = title; $('mText').textContent = text; $('mPin').value=''; $('mErr').textContent=''; $('modal').classList.remove('hide'); $('mPin').focus(); }
+const pinOk = ()=>{ if($('mPin').value.trim() !== CONFIG.SENHA){ $('mErr').textContent='Senha incorreta.'; return; } $('modal').classList.add('hide'); const cb=okCb; okCb=null; cb && cb(); };
+$('mOk').onclick = pinOk; $('mPin').onkeydown = e=>{ if(e.key==='Enter') pinOk(); };
+$('mCancel').onclick = ()=>{ $('modal').classList.add('hide'); okCb=null; };
+
+/* ====== FLUXO ====== */
+function render(){ hud(); map(); timeWarn(); stage(); }
+function route(){
+  if(!S.start){ show('scStart'); return; }
+  hud();
+  if(S.ended){ show('scEnd'); end(); return; }
+  if(S.ph >= PHASES.length){ show('scBoss'); boss(); return; }
+  show('scGame'); render();
+}
+$('bStart').onclick = ()=>{
+  const n = $('iName').value.trim();
+  if(n.length < 3){ $('startMsg').textContent = 'Digite seu nome completo para começar.'; return; }
+  S = fresh(); S.name = n; S.start = Date.now(); save(); route();
+};
+$('iName').onkeydown = e=>{ if(e.key==='Enter') $('bStart').click(); };
+$('bEnd').onclick = ()=> askOk('Encerrar a prova','Os desafios que faltam ficam valendo zero. Em seguida, abre a rubrica do chefão.', ()=>{ S.ph = PHASES.length; save(); rubric(); });
+
+let lastWarn = -1;
+setInterval(()=>{ if(S.start && !S.ended){ hud(); const m=Math.floor(mins()); if(m!==lastWarn && !$('scGame').classList.contains('hide')){ lastWarn=m; timeWarn(); } } }, 1000);
+route();
+}
+</script>
+</body>
+</html>
