@@ -773,8 +773,8 @@ excel: { nome:'Excel', cor:'#217346', soft:'#e6f2eb', ic:'X', desc:'Células, f�
    q: [
     { id:'e4', tipo:'mc', enun:'Toda fórmula no Excel começa com qual sinal?', ops:['=','#','?','@'], c:0, dica:'Está no título da parte 1 da revisão.' },
     { id:'e5', tipo:'match', enun:'Ligue cada sinal à conta que ele faz no Excel.', pares:[['+','Somar'],['-','Subtrair'],['*','Multiplicar'],['/','Dividir']], dica:'Veja "2. Os sinais das contas".' },
-    { id:'e6', tipo:'num', enun:'Na planilha abaixo, que número vai aparecer na célula B6 com a fórmula <code>=SOMA(B2:B5)</code>?', grid:{A1:'Mês',B1:'Vendas',A2:'Jan',B2:10,A3:'Fev',B3:20,A4:'Mar',B4:30,A5:'Abr',B5:40,A6:'Total',B6:'?'}, cols:2, rows:6, resp:100, dica:'Releia "3. SOMA e MÉDIA". Você pode digitar estes números no Laboratório e testar a fórmula lá.' },
-    { id:'e7', tipo:'num', enun:'E com a fórmula <code>=MÉDIA(B2:B5)</code>, usando a mesma planilha, qual seria o resultado?', grid:{A1:'Mês',B1:'Vendas',A2:'Jan',B2:10,A3:'Fev',B3:20,A4:'Mar',B4:30,A5:'Abr',B5:40,A6:'Média',B6:'?'}, cols:2, rows:6, resp:25, dica:'Na parte 3, veja como a média é calculada: some tudo e divida pela quantidade de números.' }
+    { id:'e6', tipo:'formula', enun:'Na planilha abaixo, escreva na célula <b>B6</b> uma fórmula com a função <b>SOMA</b> que some as vendas de janeiro a abril. Aperte <b>Enter</b> para ver o resultado e depois confirme.', grid:{A1:'Mês',B1:'Vendas',A2:'Jan',B2:10,A3:'Fev',B3:20,A4:'Mar',B4:30,A5:'Abr',B5:40,A6:'Total'}, cols:2, rows:6, alvo:'B6', func:'SOMA', resp:100, dica:'Releia "3. SOMA e MÉDIA" e teste no Laboratório: a fórmula começa com =, depois o nome da função e, entre parênteses, o intervalo (primeira célula : última célula).' },
+    { id:'e7', tipo:'formula', enun:'Agora escreva na célula <b>B6</b> uma fórmula com a função <b>MÉDIA</b> das vendas de janeiro a abril. Aperte <b>Enter</b> para ver o resultado e depois confirme.', grid:{A1:'Mês',B1:'Vendas',A2:'Jan',B2:10,A3:'Fev',B3:20,A4:'Mar',B4:30,A5:'Abr',B5:40,A6:'Média'}, cols:2, rows:6, alvo:'B6', func:'MEDIA', resp:25, dica:'Ela se escreve igual à SOMA, só troca o nome da função. Veja o exemplo =MÉDIA(C2:C5) no Laboratório da revisão.' },
    ]},
  { titulo:'Porcentagem, CONT.SE e SOMASES',
    rev:`<h3 id="e-pct">1. Porcentagem</h3>
@@ -786,8 +786,8 @@ excel: { nome:'Excel', cor:'#217346', soft:'#e6f2eb', ic:'X', desc:'Células, f�
    <div class="box tip">No Excel em português, as partes de uma função são separadas por <b>ponto e vírgula ( ; )</b> e os textos ficam entre <b>aspas</b>.</div>
    <div data-demo="excelCrit" data-lbl="Experimente: veja o que cada fórmula pega"></div>`,
    q: [
-    { id:'e8', tipo:'num', enun:'A célula A2 tem o valor <b>200</b>. Qual resultado aparece com a fórmula <code>=A2*10%</code>?', resp:20, dica:'Releia "1. Porcentagem": 10% de 50 é 5. Faça o mesmo raciocínio com 200.' },
-    { id:'e9', tipo:'num', enun:'Na planilha abaixo, que número aparece com a fórmula <code>=CONT.SE(C2:C6;"Pago")</code>?', grid:{A1:'Aluno',B1:'Mensalidade',C1:'Situação',A2:'Lia',B2:30,C2:'Pago',A3:'Rui',B3:30,C3:'Pendente',A4:'Gil',B4:30,C4:'Pago',A5:'Bia',B5:30,C5:'Pago',A6:'Téo',B6:30,C6:'Pendente'}, cols:3, rows:6, widths:[70,100,90], resp:3, dica:'Em "2. CONT.SE", veja que a função conta quantas células têm a palavra. No exemplo, toque em =CONT.SE e veja as células amarelas.' },
+    { id:'e8', tipo:'formula', enun:'O preço do produto está na célula <b>A2</b>. Escreva na célula <b>B2</b> uma fórmula que calcule <b>10%</b> desse preço, usando a célula A2. Aperte <b>Enter</b> para ver o resultado e depois confirme.', grid:{A1:'Preço',B1:'10% do preço',A2:200}, cols:2, rows:3, widths:[84,110], alvo:'B2', refs:['A2'], resp:20, dica:'Releia "1. Porcentagem": a fórmula multiplica a célula do valor pela porcentagem. No exemplo da revisão, toque em =B2*10% e veja como ela é escrita.' },
+    { id:'e9', tipo:'formula', enun:'Escreva na célula <b>B7</b> uma fórmula com a função <b>CONT.SE</b> que conte quantos alunos estão com a situação <b>"Pago"</b> (coluna C, de C2 até C6). Aperte <b>Enter</b> para ver o resultado e depois confirme.', grid:{A1:'Aluno',B1:'Mensalidade',C1:'Situação',A2:'Lia',B2:30,C2:'Pago',A3:'Rui',B3:30,C3:'Pendente',A4:'Gil',B4:30,C4:'Pago',A5:'Bia',B5:30,C5:'Pago',A6:'Téo',B6:30,C6:'Pendente',A7:'Pagos:'}, cols:3, rows:7, widths:[70,100,90], alvo:'B7', func:'CONT.SE', resp:3, dica:'Em "2. CONT.SE", veja a ordem: primeiro o intervalo onde procurar, depois ponto e vírgula, depois a palavra entre aspas. No exemplo da revisão, toque em =CONT.SE e compare.' },
     { id:'e10', tipo:'mc', enun:'Qual fórmula soma <b>apenas</b> os valores da coluna B cuja situação na coluna C é "Pago"?', ops:['=SOMASES(B2:B6;C2:C6;"Pago")','=CONT.SE(C2:C6;"Pago")','=MÉDIA(B2:B6)','=SOMA(C2:C6)'], c:0, dica:'Compare "2. CONT.SE" (conta) com "3. SOMASES" (soma). No exemplo, toque nas duas e compare os resultados.' }
    ]}
  ]},
@@ -951,6 +951,7 @@ function telaQ(p, bi, qi){
     const v = W.get();
     if(v === null){ fb.innerHTML = `<div class="fb neu">${W.falta || 'Responda antes de confirmar.'}</div>`; return; }
     const res = W.check(v); R.t++;
+    if(q.tipo === 'formula') (R.f = R.f || []).push(v);
     if(res.ok){ R.pts = R.t === 1 ? 1 : 0.5; R.done = true; fb.innerHTML = `<div class="fb ok">✅ Certo! ${R.t === 1 ? '+1 ponto.' : '+½ ponto.'}</div>`; lock(); showNext(); }
     else if(R.t === 1){ fb.innerHTML = `<div class="fb">Ainda não${res.parcial ? ` (${res.parcial})` : ''}. <b>Dica:</b> ${q.dica}<br><span class="small">Você tem mais uma chance (vale meio ponto). Toque em 📖 Rever a explicação se precisar.</span></div>`; }
     else { R.pts = 0; R.done = true; fb.innerHTML = `<div class="fb neu">Resposta registrada. Vamos seguir. Depois, vale revisar este ponto com calma.</div>`; lock(); showNext(); }
@@ -1045,6 +1046,46 @@ const WIDGETS = {
     if(q.grid){ $$('td[data-ref]', el).forEach(td => { const v = q.grid[td.dataset.ref]; td.textContent = v === undefined ? '' : fmtN(v); td.classList.toggle('n', typeof v === 'number'); if(/^[A-Z]1$/.test(td.dataset.ref) && v !== undefined) td.classList.add('h'); if(v === '?') { td.style.background = '#fff3c4'; td.style.textAlign = 'center'; td.style.fontWeight = '700'; } }); $('[data-k=namebox]', el).textContent = ''; }
     return { get: () => { const s = $('#numIn', el).value.trim().replace(/\s/g, '').replace(/^R\$/i, ''); if(!s) return null; const n = parseFloat(s.replace(/\.(?=\d{3}\b)/g, '').replace(',', '.')); return isNaN(n) ? null : n; },
       check: v => ({ok: Math.abs(v - q.resp) < 0.001}), falta:'Digite um número antes de confirmar.' };
+  },
+  formula(q, el){
+    const cells = {...q.grid};
+    const W = {falta:'Escreva a fórmula na célula ' + q.alvo + ' antes de confirmar.'};
+    el.innerHTML = `<div style="max-width:440px">${excelWin(cells, {cols:q.cols, rows:q.rows, widths:q.widths, fx:true})}</div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="fCalc" style="min-height:40px">↵ Enter (calcular)</button><span class="small mute" id="fRes"></span></div>
+      <p class="pick-hint">A célula <b>${q.alvo}</b> já está selecionada. Escreva a fórmula na <b>barra fx</b> (em cima da grade) e aperte <b>Enter</b>. Pode corrigir e calcular quantas vezes quiser antes de confirmar.</p>`;
+    const fxin = $('.fxin', el), res = $('#fRes', el), nb = $('[data-k=namebox]', el);
+    const draw = () => { fillGrid(el, cells); const td = $(`td[data-ref="${q.alvo}"]`, el); td.classList.add('sel'); if(cells[q.alvo] === undefined){ td.style.background = '#fff3c4'; } else td.style.background = ''; nb.textContent = q.alvo; };
+    draw();
+    const calc = () => {
+      const f = fxin.value.trim();
+      if(!f){ delete cells[q.alvo]; draw(); res.textContent = ''; return; }
+      cells[q.alvo] = f; draw();
+      const v = calcCell(cells, q.alvo);
+      if(!f.startsWith('=')) res.innerHTML = 'Sem o <b>=</b> no começo, o Excel não calcula: ele só guarda o texto.';
+      else if(typeof v === 'string' && v.startsWith('#')) res.innerHTML = `A célula mostrou <b>${v}</b>: o Excel não entendeu a fórmula. Confira o nome da função, os parênteses, o <b>;</b> e o <b>:</b>.`;
+      else res.innerHTML = `${q.alvo} mostra <b>${fmtN(v)}</b>.`;
+    };
+    fxin.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); calc(); } });
+    $('#fCalc', el).onclick = calc;
+    el.addEventListener('click', e => { const td = e.target.closest('td[data-ref]'); if(td && td.dataset.ref !== q.alvo){ res.innerHTML = `Nesta questão, a fórmula vai na célula <b>${q.alvo}</b>. As outras células são os dados.`; fxin.focus(); } });
+    const norm = s => s.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s/g, '');
+    W.get = () => {
+      calc();
+      const f = fxin.value.trim();
+      if(!f){ W.falta = 'Escreva a fórmula na célula ' + q.alvo + ' antes de confirmar.'; return null; }
+      if(!f.startsWith('=')){ W.falta = 'Uma fórmula sempre começa com o sinal de <b>=</b>. Corrija e confirme de novo.'; return null; }
+      return f;
+    };
+    W.check = f => {
+      const n = norm(f), v = calcCell(cells, q.alvo);
+      const okVal = typeof v === 'number' && Math.abs(v - q.resp) < 0.001;
+      const okFunc = !q.func || n.includes(q.func + '(');
+      const okRefs = !q.refs || q.refs.every(r => new RegExp(r + '(?![0-9])').test(n));
+      if(okVal && !okFunc) return {ok:false, parcial:`o resultado bate, mas a questão pede a função ${q.func === 'MEDIA' ? 'MÉDIA' : q.func}`};
+      if(okVal && !okRefs) return {ok:false, parcial:`o resultado bate, mas a fórmula precisa usar a célula ${q.refs.join(', ')}`};
+      return {ok: okVal && okFunc && okRefs};
+    };
+    return W;
   }
 };
 
