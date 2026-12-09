@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Recuperação · Informática Básica 2026.2</title>
+<title>Recuperação · Informática 2026.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -52,7 +52,7 @@ code{background:#eef1f5;padding:1px 6px;border-radius:5px;font-size:.92em;overfl
 .field label,.field legend{font-weight:700}
 .field input[type=text],.field select{min-height:48px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:17px}
 fieldset{border:0;padding:0;margin:16px 0}
-.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:6px}
 .choice{position:relative;border:2px solid var(--line);border-radius:12px;padding:14px 12px;cursor:pointer;background:#fff;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .choice input{position:absolute;opacity:0;pointer-events:none}
 .choice .ic{width:40px;height:40px;border-radius:9px;color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px}
@@ -186,6 +186,37 @@ table.g td.h{font-weight:700;background:#f7faf8}
 .status.ok{background:#e9f5ec;color:#145c2b}.status.wait{background:#f0efea}.status.bad{background:#fbeceb;color:#8c1d18}
 .foot{text-align:center;margin-top:30px}
 .foot button{background:none;border:0;color:var(--mute);font-size:13px;text-decoration:underline;cursor:pointer;min-height:40px}
+/* ===== Informática 2: fios e cadeado ===== */
+.fios{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(40px,90px) minmax(0,1fr);gap:12px 0;align-items:stretch;user-select:none;-webkit-user-select:none}
+.fios svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.fn{-webkit-tap-highlight-color:transparent;position:relative;min-height:56px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;display:flex;align-items:center;font-size:15px;line-height:1.3;cursor:pointer;touch-action:none}
+.fn.l{grid-column:1;padding-right:22px}.fn.r{grid-column:3;padding-left:22px}
+.fn .tm{position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:#fff;border:3px solid #8a8f98;box-sizing:border-box}
+.fn.l .tm{right:-10px}.fn.r .tm{left:-10px}
+.fn.on .tm{background:#f2b705;border-color:#b78a00}
+.fn.pick{border-color:var(--c);box-shadow:0 0 0 2px var(--c) inset}
+.fn.lit{border-color:#1e7d3a;background:#eaf7ee}.fn.lit .tm{background:#33d17a;border-color:#1e7d3a;box-shadow:0 0 10px #33d17a}
+.fn.bad{border-color:#b3261e;background:#fdecea}
+.fn.lockd{cursor:default}
+.fn code{font-weight:700;background:none;padding:0;font-size:15px}
+@keyframes sparkk{0%{transform:scale(.2);opacity:1}100%{transform:scale(2.4);opacity:0}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.curto{margin:6px 0 0;padding:8px 12px;border-radius:8px;background:#fff;border:1px solid #f0c2bf;font-size:15px}
+.lockw{display:flex;flex-direction:column;align-items:center;margin:4px 0 8px}
+.shackle{width:120px;height:70px;border:16px solid #9aa3ad;border-bottom:0;border-radius:70px 70px 0 0;margin-bottom:-6px;transition:transform .6s cubic-bezier(.3,1.6,.5,1);transform-origin:right bottom}
+.lockw.open .shackle{transform:translateY(-22px) rotate(-14deg)}
+.lockbody{background:linear-gradient(180deg,#4a5260,#2d333d);border-radius:16px;padding:16px 12px 14px;box-shadow:0 6px 18px #0003;max-width:100%;overflow-x:auto}
+.lockw.open .lockbody{box-shadow:0 0 0 4px #33d17a,0 6px 24px #33d17a88}
+.lockw.shake .lockbody{animation:shake .5s}
+.fline{display:flex;align-items:center;flex-wrap:nowrap;gap:2px;font-family:Consolas,"Cascadia Mono",monospace;font-size:clamp(13px,3.2vw,17px);color:#e9edf2;white-space:nowrap}
+.wheel{display:inline-flex;flex-direction:column;align-items:center;margin:0 2px}
+.wheel button{width:100%;min-width:40px;height:26px;border:0;background:#5d6676;color:#fff;cursor:pointer;font-size:12px;line-height:1}
+.wheel button:first-child{border-radius:8px 8px 0 0}.wheel button:last-child{border-radius:0 0 8px 8px}
+.wheel button:hover{background:#717b8c}
+.wheel .win2{position:relative;overflow:hidden;height:38px;min-width:58px;background:linear-gradient(180deg,#bfc6cf,#fff 30%,#fff 70%,#bfc6cf);color:#1f2328;display:grid;place-items:center;padding:0 8px;font-weight:700;border-left:2px solid #2d333d;border-right:2px solid #2d333d}
+.wheel .win2 span{display:block;transition:transform .18s}
+.wheel .win2 span.up{transform:translateY(-100%)}.wheel .win2 span.dn{transform:translateY(100%)}
+.lockhint{color:#c3cad4;font-size:12px;margin-top:8px;text-align:center;font-family:Lexend,system-ui,sans-serif}
 </style>
 </head>
 <body>
@@ -201,14 +232,14 @@ const CFG = {
   senha: 'naec2026',
   store: 'recup-informatica-2026-2'
 };
-const TURMAS = ['Terça 08h às 10h','Terça 10h às 12h','Quarta 08h às 10h','Quinta 08h às 10h','Quinta 10h às 12h','Sexta 08h às 10h','Sexta 10h às 12h','Outro horário'];
+const TURMAS = ['Terça 08h às 10h','Terça 10h às 12h','Quarta 08h às 10h','Quinta 08h às 10h','Quinta 10h às 12h','Sexta 08h às 10h','Sexta 10h às 12h','Quarta 13h às 15h (Informática 2)','Outro horário'];
 
 /* ============ utilitários ============ */
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-const fmtN = n => typeof n === 'number' ? n.toLocaleString('pt-BR',{maximumFractionDigits:2}) : n;
+const fmtN = n => typeof n === 'number' ? n.toLocaleString('pt-BR',{maximumFractionDigits:2,useGrouping:false}) : n;
 const LET = 'ABCDEFGH';
 
 /* ============ JANELAS SIMULADAS ============ */
@@ -285,8 +316,8 @@ function fillGrid(root, cells, {bold=[]} = {}){
   $$('td[data-ref]', root).forEach(td => {
     const ref = td.dataset.ref, raw = cells[ref];
     const v = calcCell(cells, ref);
-    td.textContent = raw === undefined ? '' : fmtN(v);
-    td.classList.toggle('n', typeof v === 'number');
+    td.textContent = raw === undefined ? '' : mostra(raw, v);
+    td.classList.toggle('n', typeof v === 'number' || (typeof raw === 'string' && parseDataTxt(raw) !== null));
     td.classList.toggle('h', bold.includes(ref) || (/^[A-Z]1$/.test(ref) && raw !== undefined && typeof raw === 'string' && !raw.startsWith('=')));
   });
 }
@@ -325,14 +356,25 @@ function pptWin({tab='inicio', slides=[{lay:'titulo'}], cur=0, theme='branco', n
 }
 
 /* ============ MINI EXCEL: cálculo de fórmulas ============ */
+/* Datas: como no Excel, uma data é o número de dias desde 30/12/1899. */
+const DIA0 = Date.UTC(1899, 11, 30);
+function serialDe(d, m, a){ return Math.round((Date.UTC(a, m-1, d) - DIA0) / 86400000); }
+function dataDeSerial(n){ const t = new Date(DIA0 + Math.floor(n) * 86400000); return {d:t.getUTCDate(), m:t.getUTCMonth()+1, a:t.getUTCFullYear()}; }
+function textoData(n){ const x = dataDeSerial(n); return String(x.d).padStart(2,'0') + '/' + String(x.m).padStart(2,'0') + '/' + x.a; }
+function textoHora(n){ const f = n - Math.floor(n); const mins = Math.round(f * 1440); return String(Math.floor(mins/60) % 24).padStart(2,'0') + ':' + String(mins % 60).padStart(2,'0'); }
+function agoraSerial(){ const t = new Date(); return serialDe(t.getDate(), t.getMonth()+1, t.getFullYear()) + (t.getHours()*60 + t.getMinutes()) / 1440; }
+function parseDataTxt(s){ const m = String(s).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?$/); if(!m) return null; return serialDe(+m[1], +m[2], +m[3]) + (m[4] ? (+m[4]*60 + +m[5]) / 1440 : 0); }
+function parseHoraTxt(s){ const m = String(s).trim().match(/^(\d{1,2}):(\d{2})$/); return m ? (+m[1]*60 + +m[2]) / 1440 : null; }
 function expandRange(a, b){
   const pa = a.match(/^([A-Z]+)(\d+)$/), pb = b.match(/^([A-Z]+)(\d+)$/);
   const c1 = Math.min(LET.indexOf(pa[1]), LET.indexOf(pb[1])), c2 = Math.max(LET.indexOf(pa[1]), LET.indexOf(pb[1]));
   const r1 = Math.min(+pa[2], +pb[2]), r2 = Math.max(+pa[2], +pb[2]);
   const out = [];
   for(let c=c1;c<=c2;c++) for(let r=r1;r<=r2;r++) out.push(LET[c]+r);
+  out.c1 = c1; out.c2 = c2; out.r1 = r1; out.r2 = r2;
   return out;
 }
+const norm = s => String(s).toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 function evalFormula(src, get){
   const s = src.trim().replace(/^=/, '');
   const toks = []; let i = 0;
@@ -344,23 +386,42 @@ function evalFormula(src, get){
     if(c === '"'){ const j = s.indexOf('"', i+1); if(j < 0) throw '#VALOR!'; toks.push({t:'str', v:s.slice(i+1, j)}); i = j+1; continue; }
     if((m = s.slice(i).match(/^[A-Za-zÀ-ú][A-Za-zÀ-ú0-9.]*/))){
       const w = m[0].toUpperCase();
-      toks.push(/^[A-H]\d{1,2}$/.test(w) ? {t:'ref', v:w} : {t:'name', v:w}); i += m[0].length; continue;
+      if(/^[A-H]\d{1,2}$/.test(w)) toks.push({t:'ref', v:w});
+      else if(norm(w) === 'VERDADEIRO' && s[i+m[0].length] !== '(') toks.push({t:'bool', v:true});
+      else if(norm(w) === 'FALSO' && s[i+m[0].length] !== '(') toks.push({t:'bool', v:false});
+      else toks.push({t:'name', v:w});
+      i += m[0].length; continue;
     }
-    if('+-*/^%();:'.includes(c)){ toks.push({t:c}); i++; continue; }
+    if((m = s.slice(i).match(/^(<=|>=|<>)/))){ toks.push({t:m[0]}); i += 2; continue; }
+    if('+-*/^%();:&<>='.includes(c)){ toks.push({t:c}); i++; continue; }
     throw '#NOME?';
   }
   let p = 0;
   const peek = () => toks[p], eat = t => (toks[p] && toks[p].t === t) ? (p++, true) : false;
-  const num = v => { if(v === '' || v == null) return 0; if(typeof v === 'number') return v; const n = parseFloat(String(v).replace(',', '.')); if(isNaN(n)) throw '#VALOR!'; return n; };
+  const num = v => {
+    if(v === '' || v == null) return 0; if(typeof v === 'number') return v; if(typeof v === 'boolean') return v ? 1 : 0;
+    const d = parseDataTxt(v); if(d !== null) return d; const h = parseHoraTxt(v); if(h !== null) return h;
+    const n = parseFloat(String(v).replace(',', '.')); if(isNaN(n) || !/^\s*-?[\d.,]+\s*$/.test(String(v))) throw '#VALOR!'; return n;
+  };
+  const txt = v => typeof v === 'boolean' ? (v ? 'VERDADEIRO' : 'FALSO') : typeof v === 'number' ? String(v).replace('.', ',') : String(v);
+  const bool = v => { if(typeof v === 'boolean') return v; if(typeof v === 'number') return v !== 0; const n = norm(v); if(n === 'VERDADEIRO') return true; if(n === 'FALSO') return false; throw '#VALOR!'; };
+  function compara(a, b){
+    const an = typeof a === 'number' || typeof a === 'boolean' || parseDataTxt(a) !== null, bn = typeof b === 'number' || typeof b === 'boolean' || parseDataTxt(b) !== null;
+    if(an && bn) return num(a) - num(b);
+    if(a === '' && bn) return 0 - num(b); if(b === '' && an) return num(a);
+    return norm(txt(a)).localeCompare(norm(txt(b)));
+  }
+  function cmp(){ let v = cat(); while(peek() && ['=','<>','<','>','<=','>='].includes(peek().t)){ const o = toks[p++].t, r = cat(), d = compara(v, r); v = o === '=' ? d === 0 : o === '<>' ? d !== 0 : o === '<' ? d < 0 : o === '>' ? d > 0 : o === '<=' ? d <= 0 : d >= 0; } return v; }
+  function cat(){ let v = expr(); while(eat('&')) v = txt(v) + txt(expr()); return v; }
   function expr(){ let v = term(); while(peek() && (peek().t === '+' || peek().t === '-')){ const o = toks[p++].t, r = term(); v = o === '+' ? num(v)+num(r) : num(v)-num(r); } return v; }
   function term(){ let v = pw(); while(peek() && (peek().t === '*' || peek().t === '/')){ const o = toks[p++].t, r = pw(); if(o === '/' && num(r) === 0) throw '#DIV/0!'; v = o === '*' ? num(v)*num(r) : num(v)/num(r); } return v; }
   function pw(){ let v = un(); while(eat('^')) v = Math.pow(num(v), num(un())); return v; }
   function un(){ if(eat('-')) return -num(un()); if(eat('+')) return num(un()); let v = prim(); while(eat('%')) v = num(v)/100; return v; }
   function prim(){
     const k = toks[p++]; if(!k) throw '#VALOR!';
-    if(k.t === 'num' || k.t === 'str') return k.v;
+    if(k.t === 'num' || k.t === 'str' || k.t === 'bool') return k.v;
     if(k.t === 'ref'){ if(peek() && peek().t === ':') throw '#VALOR!'; return get(k.v); }
-    if(k.t === '('){ const v = expr(); if(!eat(')')) throw '#VALOR!'; return v; }
+    if(k.t === '('){ const v = cmp(); if(!eat(')')) throw '#VALOR!'; return v; }
     if(k.t === 'name'){
       if(!eat('(')) throw '#NOME?';
       const args = [];
@@ -375,50 +436,132 @@ function evalFormula(src, get){
       if(!b || b.t !== 'ref') throw '#VALOR!';
       return {range: expandRange(a, b.v)};
     }
-    return expr();
+    if(peek() && (peek().t === ';' || peek().t === ')')) return '';
+    return cmp();
   }
+  const R = a => { if(!a || !a.range) throw '#VALOR!'; return a.range; };
   function nums(args){ const out = []; for(const a of args){ if(a && a.range) a.range.forEach(r => { const v = get(r); if(typeof v === 'number') out.push(v); }); else out.push(num(a)); } return out; }
   function match(v, c){
+    if(typeof c === 'number') return compara(v, c) === 0 && v !== '';
     c = String(c).trim(); const m = c.match(/^(>=|<=|<>|>|<|=)?(.*)$/); const op = m[1] || '=', rhs = m[2];
-    const nv = typeof v === 'number' ? v : parseFloat(String(v).replace(',', '.')), nr = parseFloat(rhs.replace(',', '.'));
-    const isN = rhs !== '' && !isNaN(nr) && !isNaN(nv);
-    const eq = isN ? nv === nr : String(v).trim().toLowerCase() === rhs.toLowerCase();
-    if(op === '=') return eq; if(op === '<>') return !eq;
-    if(!isN) return false;
-    return op === '>' ? nv > nr : op === '<' ? nv < nr : op === '>=' ? nv >= nr : nv <= nr;
+    const nr = parseFloat(rhs.replace(',', '.')), isN = rhs !== '' && /^-?[\d.,]+$/.test(rhs);
+    const vn = typeof v === 'number' ? v : (parseDataTxt(v) !== null ? parseDataTxt(v) : (/^-?[\d.,]+$/.test(String(v)) ? parseFloat(String(v).replace(',', '.')) : NaN));
+    const dr = parseDataTxt(rhs);
+    let d;
+    if(dr !== null){ if(isNaN(vn)) return op === '<>'; d = vn - dr; }
+    else if(isN){ if(isNaN(vn)) return op === '<>'; d = vn - nr; }
+    else { const a = norm(txt(v)).trim(), b = norm(rhs).trim(); if(op === '=') return a === b; if(op === '<>') return a !== b; d = a.localeCompare(b); }
+    return op === '=' ? d === 0 : op === '<>' ? d !== 0 : op === '>' ? d > 0 : op === '<' ? d < 0 : op === '>=' ? d >= 0 : d <= 0;
   }
   function call(n, args){
-    const f = n.normalize('NFD').replace(/[̀-ͯ]/g, '');
-    if(f === 'SOMA') return nums(args).reduce((a, b) => a+b, 0);
-    if(f === 'MEDIA'){ const v = nums(args); if(!v.length) throw '#DIV/0!'; return v.reduce((a, b) => a+b, 0)/v.length; }
-    if(f === 'MAXIMO' || f === 'MAX'){ const v = nums(args); return v.length ? Math.max(...v) : 0; }
-    if(f === 'MINIMO' || f === 'MIN'){ const v = nums(args); return v.length ? Math.min(...v) : 0; }
-    if(f === 'CONT.SE'){ if(args.length !== 2 || !args[0].range) throw '#VALOR!'; return args[0].range.filter(r => match(get(r), args[1])).length; }
-    if(f === 'SOMASES'){
-      if(args.length < 3 || args.length % 2 === 0 || !args[0].range) throw '#VALOR!';
-      const sr = args[0].range; let tot = 0;
-      sr.forEach((r, i) => {
-        let ok = true;
-        for(let k=1;k<args.length;k+=2){ const cr = args[k].range; if(!cr || cr.length !== sr.length) throw '#VALOR!'; if(!match(get(cr[i]), args[k+1])) ok = false; }
-        if(ok){ const v = get(r); if(typeof v === 'number') tot += v; }
-      });
-      return tot;
+    const f = norm(n);
+    const A = k => { if(args.length < k) throw '#VALOR!'; };
+    switch(f){
+      case 'SOMA': return nums(args).reduce((a, b) => a+b, 0);
+      case 'MEDIA': { const v = nums(args); if(!v.length) throw '#DIV/0!'; return v.reduce((a, b) => a+b, 0)/v.length; }
+      case 'MAXIMO': case 'MAX': { const v = nums(args); return v.length ? Math.max(...v) : 0; }
+      case 'MINIMO': case 'MIN': { const v = nums(args); return v.length ? Math.min(...v) : 0; }
+      case 'MULT': return nums(args).reduce((a, b) => a*b, 1);
+      case 'MED': { const v = nums(args).sort((a, b) => a-b); if(!v.length) throw '#NÚM!'; const k = Math.floor(v.length/2); return v.length % 2 ? v[k] : (v[k-1]+v[k])/2; }
+      case 'MAIOR': case 'MENOR': { A(2); const v = nums([args[0]]).sort((a, b) => f === 'MAIOR' ? b-a : a-b); const k = num(args[1]); if(k < 1 || k > v.length) throw '#NÚM!'; return v[k-1]; }
+      case 'INT': A(1); return Math.floor(num(args[0]));
+      case 'ARRED': { A(1); const d = args.length > 1 ? num(args[1]) : 0; const m = Math.pow(10, d); return Math.round(num(args[0]) * m) / m; }
+      case 'CONT.VALORES': { let c = 0; args.forEach(a => { if(a && a.range) a.range.forEach(r => { if(get(r) !== '') c++; }); else if(a !== '') c++; }); return c; }
+      case 'CONT.VAZIO': return R(args[0]).filter(r => get(r) === '').length;
+      case 'CONT.NUM': { let c = 0; args.forEach(a => { if(a && a.range) a.range.forEach(r => { if(typeof get(r) === 'number') c++; }); else if(typeof a === 'number') c++; }); return c; }
+      case 'CONT.SE': A(2); return R(args[0]).filter(r => match(get(r), args[1])).length;
+      case 'CONT.SES': {
+        if(args.length < 2 || args.length % 2) throw '#VALOR!';
+        const base = R(args[0]); let c = 0;
+        base.forEach((x, i) => { let ok = true; for(let k=0;k<args.length;k+=2){ const rr = R(args[k]); if(rr.length !== base.length) throw '#VALOR!'; if(!match(get(rr[i]), args[k+1])) ok = false; } if(ok) c++; });
+        return c;
+      }
+      case 'SOMASE': case 'MEDIASE': {
+        A(2); const cr = R(args[0]); const sr = args.length > 2 ? R(args[2]) : cr; if(sr.length !== cr.length) throw '#VALOR!';
+        const v = []; cr.forEach((r, i) => { if(match(get(r), args[1])){ const x = get(sr[i]); if(typeof x === 'number') v.push(x); } });
+        if(f === 'SOMASE') return v.reduce((a, b) => a+b, 0);
+        if(!v.length) throw '#DIV/0!'; return v.reduce((a, b) => a+b, 0)/v.length;
+      }
+      case 'SOMASES': case 'MEDIASES': {
+        if(args.length < 3 || args.length % 2 === 0) throw '#VALOR!';
+        const sr = R(args[0]); const v = [];
+        sr.forEach((r, i) => { let ok = true; for(let k=1;k<args.length;k+=2){ const cr = R(args[k]); if(cr.length !== sr.length) throw '#VALOR!'; if(!match(get(cr[i]), args[k+1])) ok = false; } if(ok){ const x = get(r); if(typeof x === 'number') v.push(x); } });
+        if(f === 'SOMASES') return v.reduce((a, b) => a+b, 0);
+        if(!v.length) throw '#DIV/0!'; return v.reduce((a, b) => a+b, 0)/v.length;
+      }
+      case 'SE': { A(2); const c = bool(args[0]); const r = c ? args[1] : (args.length > 2 ? args[2] : false); return r === '' ? 0 : r; }
+      case 'E': A(1); return args.every(a => a && a.range ? a.range.every(r => bool(get(r))) : bool(a));
+      case 'OU': A(1); return args.some(a => a && a.range ? a.range.some(r => bool(get(r))) : bool(a));
+      case 'NAO': if(args.length !== 1) throw '#VALOR!'; return !bool(args[0]);
+      case 'SEERRO': A(2); return args[0];
+      case 'PROCV': case 'PROCH': {
+        A(3); const rg = R(args[1]); const k = num(args[2]); const exato = args.length < 4 || args[3] === '' ? false : !bool(args[3]);
+        const vert = f === 'PROCV'; const nl = rg.r2 - rg.r1 + 1, nc = rg.c2 - rg.c1 + 1;
+        if(k < 1 || k > (vert ? nc : nl)) throw '#REF!';
+        const chave = i => vert ? LET[rg.c1] + (rg.r1 + i) : LET[rg.c1 + i] + rg.r1;
+        const res = i => vert ? LET[rg.c1 + k - 1] + (rg.r1 + i) : LET[rg.c1 + i] + (rg.r1 + k - 1);
+        const n = vert ? nl : nc; let achou = -1;
+        for(let i=0;i<n;i++){ const v = get(chave(i)); if(exato){ if(v !== '' && compara(v, args[0]) === 0){ achou = i; break; } } else { if(v !== '' && compara(v, args[0]) <= 0) achou = i; } }
+        if(achou < 0) throw '#N/D';
+        return get(res(achou));
+      }
+      case 'HOJE': return serialDe(new Date().getDate(), new Date().getMonth()+1, new Date().getFullYear());
+      case 'AGORA': return agoraSerial();
+      case 'DATA': A(3); return serialDe(num(args[2]), num(args[1]), num(args[0]));
+      case 'DIA': A(1); return dataDeSerial(num(args[0])).d;
+      case 'MES': A(1); return dataDeSerial(num(args[0])).m;
+      case 'ANO': A(1); return dataDeSerial(num(args[0])).a;
+      case 'HORA': A(1); return Math.floor(Math.round((num(args[0]) % 1) * 1440) / 60);
+      case 'MINUTO': A(1); return Math.round((num(args[0]) % 1) * 1440) % 60;
+      case 'DIAS': A(2); return Math.floor(num(args[0])) - Math.floor(num(args[1]));
+      case 'DIA.DA.SEMANA': A(1); return ((Math.floor(num(args[0])) + 6) % 7) + 1;
+      case 'DATADIF': {
+        A(3); const a = Math.floor(num(args[0])), b = Math.floor(num(args[1])), u = norm(args[2]);
+        if(b < a) throw '#NÚM!';
+        if(u === 'D') return b - a;
+        const x = dataDeSerial(a), y = dataDeSerial(b);
+        let meses = (y.a - x.a) * 12 + (y.m - x.m); if(y.d < x.d) meses--;
+        if(u === 'M') return meses; if(u === 'Y') return Math.floor(meses / 12);
+        throw '#NÚM!';
+      }
+      case 'CONCATENAR': case 'CONCAT': return args.map(a => a && a.range ? a.range.map(r => txt(get(r))).join('') : txt(a)).join('');
+      case 'MAIUSCULA': A(1); return txt(args[0]).toUpperCase();
+      case 'MINUSCULA': A(1); return txt(args[0]).toLowerCase();
+      case 'ESQUERDA': A(1); return txt(args[0]).slice(0, args.length > 1 ? num(args[1]) : 1);
+      case 'DIREITA': { A(1); const t = txt(args[0]), k = args.length > 1 ? num(args[1]) : 1; return k ? t.slice(-k) : ''; }
+      case 'NUM.CARACT': A(1); return txt(args[0]).length;
     }
     throw '#NOME?';
   }
-  const v = expr();
+  // SEERRO precisa capturar o erro do 1º argumento
+  if(/^\s*SEERRO\s*\(/i.test(s)){
+    try { const v = (function(){ const q = s.replace(/^\s*SEERRO\s*\(/i, ''); let depth = 0, cut = -1, inStr = false; for(let j=0;j<q.length;j++){ const ch = q[j]; if(ch === '"') inStr = !inStr; if(inStr) continue; if(ch === '(') depth++; else if(ch === ')') depth--; else if(ch === ';' && depth === 0){ cut = j; break; } } if(cut < 0) throw '#VALOR!'; return {a: q.slice(0, cut), b: q.slice(cut+1).replace(/\)\s*$/, '')}; })();
+      try { return evalFormula('=' + v.a, get); } catch(e){ return evalFormula('=' + v.b, get); }
+    } catch(e){ throw e; }
+  }
+  const v = cmp();
   if(p < toks.length) throw '#VALOR!';
   return typeof v === 'number' ? Math.round(v*1e9)/1e9 : v;
 }
 function calcCell(cells, ref, depth = 0){
   const raw = cells[ref];
   if(raw === undefined || raw === '') return '';
-  if(typeof raw === 'number') return raw;
+  if(typeof raw === 'number' || typeof raw === 'boolean') return raw;
   if(String(raw).startsWith('=')){
     if(depth > 20) return '#REF!';
     try { return evalFormula(raw, r => calcCell(cells, r, depth+1)); } catch(e){ return typeof e === 'string' ? e : '#VALOR!'; }
   }
   return raw;
+}
+/* como a célula aparece: datas de HOJE/DATA/AGORA ficam no formato de data */
+function mostra(raw, v){
+  if(typeof v === 'boolean') return v ? 'VERDADEIRO' : 'FALSO';
+  if(typeof v === 'number' && typeof raw === 'string' && raw.startsWith('=')){
+    const n = norm(raw);
+    if(/AGORA\(/.test(n) && !/(HORA|MINUTO|DIA|MES|ANO|DIAS|DATADIF)\(/.test(n.replace(/AGORA\(/g, ''))) return textoData(v) + ' ' + textoHora(v);
+    if(/(HOJE|DATA)\(/.test(n) && !/(DIA|MES|ANO|DIAS|DATADIF|DIA\.DA\.SEMANA)\(/.test(n) && !/[A-H]\d+\s*-\s*[A-H]\d+/.test(n) && v > 1000) return textoData(v);
+  }
+  return fmtN(v);
 }
 
 /* ============ DEMONSTRAÇÕES INTERATIVAS (revisão) ============ */
@@ -568,7 +711,7 @@ DEMOS.excelSandbox = el => {
     const v = calcCell(cells, ref);
     if(String(val).startsWith('=')){
       if(typeof v === 'string' && v.startsWith('#')) say.innerHTML = `A célula ${ref} mostrou <b>${v}</b>: o Excel não entendeu a fórmula. Confira se começou com <b>=</b> e se usou <b>;</b> e <b>:</b> certinho.`;
-      else say.innerHTML = `✅ ${ref} calculou <b>${esc(val)}</b> e mostrou <b>${fmtN(v)}</b>. Na célula aparece o <b>resultado</b>; na barra fx aparece a <b>fórmula</b>. Mude um número da coluna B ou C e veja o total mudar sozinho!`;
+      else say.innerHTML = `✅ ${ref} calculou <b>${esc(val)}</b> e mostrou <b>${mostra(val, v)}</b>. Na célula aparece o <b>resultado</b>; na barra fx aparece a <b>fórmula</b>. Mude um número da coluna B ou C e veja o total mudar sozinho!`;
     } else if(val !== '') say.innerHTML = `Você escreveu <b>${esc(val)}</b> em ${ref}. Sem o sinal de <b>=</b> no começo, o Excel guarda só o que foi digitado, sem calcular.`;
   };
   el.addEventListener('click', e => {
@@ -674,7 +817,98 @@ function startShow(slides, i = 0, theme = THEMES.branco){
   const next = () => { i++; if(i >= slides.length){ ov.innerHTML = '<div style="color:#fff;text-align:center">Fim da apresentação.<br><span style="color:#aaa;font-size:14px">Clique para sair</span></div>'; ov.onclick = close; } else draw(); };
   ov.onclick = next; document.addEventListener('keydown', key); draw();
 }
-function initDemos(root){ $$('[data-demo]', root).forEach(d => { const lbl = d.dataset.lbl || 'Experimente'; const inner = document.createElement('div'); d.innerHTML = `<div class="lbl">${lbl}</div>`; d.appendChild(inner); d.classList.add('demo'); DEMOS[d.dataset.demo](inner); }); }
+/* laboratórios de planilha (Informática 2) */
+const JOG = {A1:'ID',B1:'Jogador',C1:'Plataforma',D1:'Horas',E1:'Conquistas',
+  A2:1005,B2:'João',C2:'Xbox',D2:10,E2:20, A3:2050,B3:'Carlos',C3:'Switch',D3:15,E3:30, A4:3890,B4:'Mendes',C4:'Playstation',D4:30,E4:90,
+  A5:6891,B5:'Pedro',C5:'PC',D5:60,E5:120, A6:4589,B6:'Adriano',C6:'Xbox',D6:15,E6:30, A7:3232,C7:'Switch',D7:80,E7:112, A8:5621,B8:'Alane',C8:'Playstation',D8:8,E8:13};
+const LABS = {
+  essenciais:{ cells:{...JOG, G1:'Resultado'}, cols:8, rows:8, widths:[56,70,92,56,86,14,110,80],
+    chips:[
+      ['=SOMA(D2:D8)','G2','Soma todas as horas de D2 até D8.'],
+      ['=MÉDIA(D2:D8)','G2','Soma as horas e divide pela quantidade de jogadores.'],
+      ['=MÁXIMO(D2:D8)','G2','O <b>maior</b> número de horas da lista.'],
+      ['=MÍNIMO(D2:D8)','G2','O <b>menor</b> número de horas da lista.'],
+      ['=CONT.VALORES(B2:B8)','G2','Conta quantas células de B2 até B8 estão <b>preenchidas</b> (com qualquer coisa).'],
+      ['=CONT.VAZIO(B2:B8)','G2','Conta quantas células de B2 até B8 estão <b>vazias</b>. Repare no jogador sem nome!']
+    ]},
+  se:{ cells:{A1:'Aluno',B1:'Nota',C1:'Faltas',D1:'Situação',A2:'Lia',B2:8,C2:2,A3:'Rui',B3:6,C3:1,A4:'Gil',B4:9,C4:7,A5:'Bia',B5:7,C5:0}, cols:4, rows:5, widths:[60,56,56,140],
+    chips:[
+      ['=SE(B2>=7;"Aprovado";"Reprovado")','D2','A nota de Lia (B2) é <b>maior ou igual a 7</b>? Se sim, mostra "Aprovado"; se não, "Reprovado". Troque a nota em B2 e veja mudar!'],
+      ['=SE(B3>=7;"Aprovado";"Reprovado")','D3','Rui tirou 6: o teste deu FALSO, então aparece o 3º pedaço da fórmula.'],
+      ['=SE(E(B4>=7;C4<=5);"Aprovado";"Reprovado")','D4','Com <b>E</b>, as <b>duas</b> condições precisam ser verdadeiras: nota ≥ 7 <b>e</b> no máximo 5 faltas. Gil tem nota 9, mas 7 faltas.'],
+      ['=SE(OU(B5>=9;C5=0);"Destaque";"Normal")','D5','Com <b>OU</b>, basta <b>uma</b> condição ser verdadeira: nota ≥ 9 <b>ou</b> nenhuma falta. Bia tem 0 faltas.']
+    ]},
+  cond:{ cells:{A1:'Vendedor',B1:'Região',C1:'Valor',A2:'Ana',B2:'Norte',C2:1543.87,A3:'Bruno',B3:'Sul',C3:2890.12,A4:'Ana',B4:'Norte',C4:3120.45,A5:'Carlos',B5:'Leste',C5:850.30,A6:'Ana',B6:'Sul',C6:1200,A7:'Bruno',B7:'Norte',C7:4500.99,A8:'Carlos',B8:'Leste',C8:2340.65,E1:'Resultado'}, cols:5, rows:8, widths:[76,66,80,14,100],
+    chips:[
+      ['=CONT.SE(A2:A8;"Ana")','E2','Conta quantas vezes aparece "Ana" na coluna A. <b>Um</b> critério.'],
+      ['=CONT.SES(A2:A8;"Ana";B2:B8;"Norte")','E2','Conta as linhas em que A é "Ana" <b>e</b> B é "Norte". Os critérios vêm em pares: <b>onde procurar ; o que procurar</b>.'],
+      ['=SOMASE(A2:A8;"Bruno";C2:C8)','E2','Soma os valores da coluna C só nas linhas do Bruno: <b>onde procurar ; o que procurar ; o que somar</b>.'],
+      ['=CONT.SE(C2:C8;">2000")','E2','Critério com comparação: quantas vendas passaram de 2000. A comparação vai <b>entre aspas</b>.']
+    ]},
+  procv:{ cells:{...JOG, G1:'ID buscado', H1:'Resposta', G2:3890}, cols:8, rows:8, widths:[56,70,92,56,86,14,90,100],
+    chips:[
+      ['=PROCV(G2;A2:E8;2;0)','H2','Procura o ID de G2 na <b>1ª coluna</b> da tabela A2:E8 e traz a <b>2ª coluna</b> (Jogador).'],
+      ['=PROCV(G2;A2:E8;3;0)','H2','Mesma busca, trazendo a <b>3ª coluna</b> (Plataforma).'],
+      ['=PROCV(G2;A2:E8;5;0)','H2','Agora a <b>5ª coluna</b> (Conquistas). Troque o ID em G2 (ex.: 6891) e veja a resposta mudar!'],
+      ['=PROCV(9999;A2:E8;2;0)','H2','O ID 9999 não existe na tabela: aparece <b>#N/D</b> ("não disponível").'],
+      ['=SEERRO(PROCV(9999;A2:E8;2;0);"Não achei")','H2','<b>SEERRO</b> troca o erro por uma mensagem amigável.']
+    ]},
+  datas:{ cells:{A1:'Evento',B1:'Início',C1:'Fim',D1:'Resultado',A2:'Curso',B2:'11/08/2026',C2:'22/12/2026',A3:'Viagem',B3:'03/01/2027',C3:'10/01/2027'}, cols:4, rows:5, widths:[70,96,96,150],
+    chips:[
+      ['=HOJE()','D4','A data de <b>hoje</b>. Amanhã ela muda sozinha.'],
+      ['=AGORA()','D4','A data <b>e a hora</b> deste momento.'],
+      ['=DATA(2026;12;25)','D4','Monta uma data: <b>ano ; mês ; dia</b>.'],
+      ['=C2-B2','D2','Data final menos data inicial = <b>quantos dias</b> entre elas.'],
+      ['=DIAS(C3;B3)','D3','A função DIAS faz a mesma conta: <b>data final ; data inicial</b>.'],
+      ['=ANO(B3)','D4','Pega só o <b>ano</b> de uma data. Existem também DIA() e MÊS().']
+    ]}
+};
+DEMOS.lab = (el, ds) => {
+  const L = LABS[ds.lab]; const cells = {...L.cells};
+  el.innerHTML = excelWin(cells, {cols:L.cols, rows:L.rows, widths:L.widths, fx:true, nome:'Laboratório'}) +
+    `<div class="chips"><span class="mute small" style="align-self:center">Toque numa fórmula para testar:</span>${L.chips.map((c, i) => `<button class="chip" data-i="${i}">${esc(c[0])}</button>`).join('')}</div>
+     <div class="say">Toque numa fórmula acima. Você também pode tocar numa célula, escrever na barra <b>fx</b> e apertar <b>Enter</b>, inclusive para mudar os dados.</div>`;
+  const say = $('.say', el), fxin = $('.fxin', el), nb = $('[data-k=namebox]', el); let sel = L.chips[0][1], marcadas = [];
+  const draw = () => {
+    fillGrid(el, cells);
+    $$('td.sel,td.hs', el).forEach(x => x.classList.remove('sel', 'hs'));
+    marcadas.forEach(r => { const td = $(`td[data-ref="${r}"]`, el); if(td) td.classList.add('hs'); });
+    const t = $(`td[data-ref="${sel}"]`, el); if(t) t.classList.add('sel');
+    nb.textContent = sel; fxin.value = cells[sel] === undefined ? '' : String(cells[sel]);
+  };
+  const refsDe = f => { const out = []; (f.toUpperCase().match(/[A-H]\d+(:[A-H]\d+)?/g) || []).forEach(m => { const [a, b] = m.split(':'); (b ? expandRange(a, b) : [a]).forEach(r => out.push(r)); }); return out; };
+  const aplica = (ref, val, txt) => {
+    val = String(val).trim();
+    if(val === '') delete cells[ref];
+    else if(!val.startsWith('=') && /^-?\d+([.,]\d+)?$/.test(val)) cells[ref] = parseFloat(val.replace(',', '.'));
+    else cells[ref] = val;
+    sel = ref; marcadas = val.startsWith('=') ? refsDe(val.slice(1)).filter(r => r !== ref) : [];
+    draw();
+    const v = calcCell(cells, ref);
+    if(!val.startsWith('=')){ say.innerHTML = val === '' ? `Célula ${ref} apagada.` : `Você escreveu <b>${esc(val)}</b> em ${ref}. As fórmulas que usam essa célula foram recalculadas.`; return; }
+    if(typeof v === 'string' && v.startsWith('#')) say.innerHTML = `<code>${esc(val)}</code> → <b>${v}</b>: ${txt && val === (L.chips.find(c => c[0] === val) || [])[0] ? txt : explicaErro(v)}`;
+    else say.innerHTML = `<code>${esc(val)}</code> → <b>${esc(mostra(val, v))}</b><br>${txt || 'Fórmula calculada.'} <span class="mute small">(as células usadas ficaram verdes)</span>`;
+  };
+  el.addEventListener('click', e => {
+    const c = e.target.closest('[data-i]'); if(c){ const [f, alvo, txt] = L.chips[+c.dataset.i]; aplica(alvo, f, txt); return; }
+    const td = e.target.closest('td[data-ref]'); if(!td) return;
+    sel = td.dataset.ref; marcadas = []; draw(); fxin.focus();
+    say.innerHTML = cells[sel] !== undefined && String(cells[sel]).startsWith('=') ? `A célula ${sel} tem a fórmula <code>${esc(cells[sel])}</code>.` : `Célula <b>${sel}</b> selecionada. Escreva na barra <b>fx</b> e aperte Enter.`;
+  });
+  fxin.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); aplica(sel, fxin.value); } });
+  draw();
+};
+
+/* explicação didática de cada erro do Excel */
+function explicaErro(v){
+  return ({'#NOME?':'o Excel não reconheceu um nome. Confira se o nome da função está escrito certo e se os <b>textos estão entre aspas</b> (ex.: "Pago").',
+    '#VALOR!':'a fórmula está incompleta ou misturou coisas que não combinam. Confira os <b>parênteses</b>, o <b>;</b> entre as partes e o <b>:</b> nos intervalos.',
+    '#N/D':'o valor procurado <b>não foi encontrado</b> na primeira coluna da tabela.',
+    '#REF!':'a fórmula aponta para uma coluna ou célula que não existe (ou para a própria célula da resposta).',
+    '#DIV/0!':'a fórmula tentou <b>dividir por zero</b> (ou fazer média de nada).',
+    '#NÚM!':'algum número da fórmula não faz sentido para essa função.'})[v] || 'o Excel não entendeu a fórmula.';
+}
+function initDemos(root){ $$('[data-demo]', root).forEach(d => { const lbl = d.dataset.lbl || 'Experimente'; const inner = document.createElement('div'); d.innerHTML = `<div class="lbl">${lbl}</div>`; d.appendChild(inner); d.classList.add('demo'); DEMOS[d.dataset.demo](inner, d.dataset); }); }
 
 /* ============ CONTEÚDO DAS PROVAS ============ */
 const WORD_RIB_KEYS = ['ribbon','tab-arquivo','tab-inicio','tab-inserir','tab-layout','tab-exibir','grp-fonte','grp-par','fonte','tam','b','i','u','cor','al','ac','ar','aj','esp'];
@@ -850,9 +1084,112 @@ ppt: { nome:'PowerPoint', cor:'#c43e1c', soft:'#fbebe5', ic:'P', desc:'Slides, d
     { id:'p9', tipo:'mc', enun:'Qual tecla começa a apresentação em tela cheia desde o primeiro slide?', ops:['F5','Esc','Delete','Shift'], c:0, dica:'Está em "2. Apresentando". Teste o botão "Do Começo" no exemplo.' },
     { id:'p10', tipo:'order', enun:'Toque nos passos <b>na ordem certa</b> para criar e mostrar uma apresentação simples.', itens:['Abrir o PowerPoint e escolher Apresentação em Branco','Digitar o título no primeiro slide','Clicar em Novo Slide para criar o segundo slide','Apertar F5 para apresentar'], dica:'Pense no caminho das três etapas: começar, escrever, adicionar slides e, por último, apresentar.' }
    ]}
+ ]},
+info2: { nome:'Informática 2', cor:'#0b6a6a', soft:'#e2f0ef', ic:'2', desc:'Excel intermediário: funções',
+ blocos: [
+ { titulo:'Revisão: as funções essenciais',
+   rev:`<p>Na Informática 2, o Excel trabalha para você com <b>funções</b>: fórmulas prontas que já sabem fazer uma tarefa. Vamos relembrar as mais usadas antes das mais espertas.</p>
+   <h3 id="i-escrita">1. Como se escreve uma função</h3>
+   <p>Toda função segue o mesmo jeito: <code>=NOME(argumentos)</code>.</p>
+   <ul><li>Começa com <b>=</b>, depois o <b>nome</b> da função e os <b>parênteses</b>.</li>
+   <li>Dentro dos parênteses vão os <b>argumentos</b> (as informações que a função precisa), separados por <b>ponto e vírgula ( ; )</b>.</li>
+   <li>Os <b>dois-pontos ( : )</b> querem dizer "até": <code>D2:D8</code> é de D2 até D8.</li>
+   <li>Pode escrever em maiúsculas ou minúsculas: o Excel entende <code>=soma(...)</code> igual a <code>=SOMA(...)</code>.</li></ul>
+   <h3 id="i-essenciais">2. As essenciais</h3>
+   <ul><li><code>SOMA</code>: soma tudo do intervalo. <code>MÉDIA</code>: soma e divide pela quantidade.</li>
+   <li><code>MÁXIMO</code>: mostra o <b>maior</b> valor. <code>MÍNIMO</code>: mostra o <b>menor</b> valor.</li>
+   <li><code>CONT.VALORES</code>: conta quantas células estão <b>preenchidas</b> (com número ou texto).</li>
+   <li><code>CONT.VAZIO</code>: conta quantas células estão <b>vazias</b>. Ótimo para achar cadastros incompletos!</li></ul>
+   <div data-demo="lab" data-lab="essenciais" data-lbl="Laboratório: a base de jogadores"></div>`,
+   q: [
+    { id:'i1', tipo:'fios', enun:'Ligue cada função ao que ela faz. Quando confirmar, a energia vai correr pelos fios.', pares:[
+      ['<code>MÁXIMO</code>','Mostra o maior valor','MÁXIMO e MÍNIMO procuram um valor dentro da lista. Teste os dois no laboratório e compare.'],
+      ['<code>MÍNIMO</code>','Mostra o menor valor','MÁXIMO e MÍNIMO procuram um valor dentro da lista. Teste os dois no laboratório e compare.'],
+      ['<code>CONT.VALORES</code>','Conta as células preenchidas','As duas funções CONT. contam células. Uma conta as que têm alguma coisa; a outra, as que não têm nada.'],
+      ['<code>CONT.VAZIO</code>','Conta as células vazias','As duas funções CONT. contam células. Uma conta as que têm alguma coisa; a outra, as que não têm nada.']],
+      dica:'Releia "2. As essenciais" e teste cada função no laboratório da base de jogadores.' },
+    { id:'i2', tipo:'formula', enun:'Na planilha abaixo, escreva na célula <b>D9</b> uma fórmula com a função <b>MÁXIMO</b> que mostre a <b>maior</b> quantidade de horas jogadas (D2 até D8).',
+      grid:{A1:'ID',B1:'Jogador',C1:'Plataforma',D1:'Horas',A2:5001,B2:'Welleuma',C2:'Xbox',D2:60,A3:8060,B3:'Junior',C3:'Switch',D3:25,A4:1001,C4:'Xbox',D4:9,A5:1111,B5:'Jairo',C5:'Playstation',D5:15,A6:8030,B6:'Caio',C6:'Switch',D6:15,A7:1201,B7:'Antônio',C7:'PC',D7:100,A8:9822,C8:'Xbox',D8:50,C9:'Maior:'},
+      cols:4, rows:9, widths:[56,80,92,60], alvo:'D9', func:'MAXIMO', resp:100, testes:[{set:{D3:130}, resp:130}],
+      dica:'Veja "1. Como se escreve uma função": =NOME(primeira célula:última célula). No laboratório, toque em =MÁXIMO(D2:D8) para ver o modelo.' },
+    { id:'i3', tipo:'formula', enun:'Alguns jogadores ficaram <b>sem nome</b> no cadastro. Escreva na célula <b>B9</b> uma fórmula com <b>CONT.VAZIO</b> que conte quantos nomes estão faltando (B2 até B8).',
+      grid:{A1:'ID',B1:'Jogador',C1:'Plataforma',D1:'Horas',A2:5001,B2:'Welleuma',C2:'Xbox',D2:60,A3:8060,B3:'Junior',C3:'Switch',D3:25,A4:1001,C4:'Xbox',D4:9,A5:1111,B5:'Jairo',C5:'Playstation',D5:15,A6:8030,B6:'Caio',C6:'Switch',D6:15,A7:1201,B7:'Antônio',C7:'PC',D7:100,A8:9822,C8:'Xbox',D8:50,A9:'Sem nome:'},
+      cols:4, rows:9, widths:[70,80,92,60], alvo:'B9', func:'CONT.VAZIO', resp:2, testes:[{set:{B4:'Rafa'}, resp:1}],
+      dica:'Em "2. As essenciais", veja qual CONT. conta células vazias. No laboratório, teste =CONT.VAZIO(B2:B8).' }
+   ]},
+ { titulo:'Condicionais: SE, CONT.SE, CONT.SES e SOMASE',
+   rev:`<h3 id="i-se">1. O SE: o Excel tomando decisões</h3>
+   <p>O SE faz uma pergunta e responde de um jeito ou de outro: <code>=SE(teste ; se for verdade ; se for falso)</code>.</p>
+   <ul><li>O <b>teste</b> é uma comparação: <code>&gt;</code> maior, <code>&lt;</code> menor, <code>&gt;=</code> maior ou igual, <code>&lt;=</code> menor ou igual, <code>=</code> igual, <code>&lt;&gt;</code> diferente.</li>
+   <li><b>Textos</b> vão entre aspas: <code>"Aprovado"</code>. Números, não.</li>
+   <li>Exemplo: <code>=SE(B2&gt;=7;"Aprovado";"Reprovado")</code>.</li></ul>
+   <h3 id="i-eou">2. E e OU: mais de uma condição</h3>
+   <ul><li><code>E(condição1 ; condição2)</code>: só é verdade se <b>todas</b> forem verdade.</li>
+   <li><code>OU(condição1 ; condição2)</code>: é verdade se <b>pelo menos uma</b> for verdade.</li>
+   <li>Eles entram <b>dentro do teste do SE</b>: <code>=SE(E(B2&gt;=7;C2&lt;=5);"Aprovado";"Reprovado")</code>.</li></ul>
+   <div data-demo="lab" data-lab="se" data-lbl="Laboratório: SE, E e OU"></div>
+   <h3 id="i-cont">3. Contar e somar com condição</h3>
+   <ul><li><code>=CONT.SE(onde procurar ; o que procurar)</code>: conta com <b>um</b> critério.</li>
+   <li><code>=CONT.SES(onde1 ; o que1 ; onde2 ; o que2)</code>: conta com <b>vários</b> critérios ao mesmo tempo, sempre em pares.</li>
+   <li><code>=SOMASE(onde procurar ; o que procurar ; o que somar)</code>: soma só as linhas que combinam.</li>
+   <li>Critério com comparação vai entre aspas: <code>"&gt;2000"</code>.</li></ul>
+   <div data-demo="lab" data-lab="cond" data-lbl="Laboratório: a base de vendedores"></div>`,
+   q: [
+    { id:'i4', tipo:'cadeado', enun:'Abra o cadeado! Gire as rodas até formar a fórmula certa para a situação abaixo.',
+      cena:'🚪 Na entrada de um evento, só pode entrar quem for <b>maior de idade (18 anos ou mais)</b> <b>e</b> já tiver <b>pago</b> o ingresso. Os dois ao mesmo tempo.',
+      molde:'={0}({1}(B{r}{2}18;C{r}="Pago");"Entra";"Barrado")', r0:2,
+      rodas:[{ops:['SE','SOMA','PROCV','CONT.SE'], c:0},{ops:['E','OU','NÃO','MÉDIA'], c:0},{ops:['>=','<','=','<>'], c:0}],
+      grid:{A1:'Cliente',B1:'Idade',C1:'Pagamento',D1:'Entrada',A2:'Ana',B2:20,C2:'Pago',A3:'Beto',B3:16,C3:'Pago',A4:'Caio',B4:25,C4:'Pendente',A5:'Duda',B5:18,C5:'Pago'},
+      cols:4, rows:5, widths:[66,56,90,110], colRes:'D', linhas:[2,3,4,5],
+      dica:'Releia "1. O SE" e "2. E e OU": qual função decide entre duas respostas, e qual exige que as duas condições sejam verdade? E qual comparação inclui os 18 anos? Use a planilha de teste para conferir quem entra.' },
+    { id:'i5', tipo:'formula', enun:'Escreva na célula <b>C2</b> uma fórmula com <b>SE</b> que mostre <b>"Aprovado"</b> se a nota em B2 for <b>maior ou igual a 7</b>, e <b>"Reprovado"</b> se não for.',
+      grid:{A1:'Aluno',B1:'Nota',C1:'Situação',A2:'Téo',B2:8}, cols:3, rows:3, widths:[70,60,140], alvo:'C2', func:'SE', resp:'Aprovado',
+      testes:[{set:{B2:5}, resp:'Reprovado'},{set:{B2:7}, resp:'Aprovado'}],
+      dica:'O modelo está em "1. O SE": teste ; valor se verdade ; valor se falso. Textos entre aspas. No laboratório, toque no primeiro exemplo e compare.' },
+    { id:'i6', tipo:'fios', enun:'Qual função resolve cada situação? Ligue cada situação à função certa.', pares:[
+      ['Mostrar "Aprovado" ou "Reprovado" conforme a nota','SE','Essa situação pede uma <b>decisão</b> entre duas respostas, não uma conta.'],
+      ['Contar quantos clientes moram em Fortaleza','CONT.SE','Aqui é para <b>contar</b> com <b>um</b> critério só (a cidade).'],
+      ['Contar quantos clientes de Fortaleza já pagaram','CONT.SES','Aqui são <b>dois</b> critérios ao mesmo tempo (cidade e pagamento).'],
+      ['Somar o valor gasto só pelos clientes VIP','SOMASE','Aqui o resultado é uma <b>soma</b> de valores, não uma contagem.']],
+      dica:'Compare as funções em "3. Contar e somar com condição": quantos critérios cada uma usa, e se ela conta ou soma.' },
+    { id:'i7', tipo:'formula', enun:'Escreva na célula <b>F2</b> uma fórmula com <b>CONT.SES</b> que conte quantas vendas o <b>Carlos</b> fez na região <b>Sul</b>.',
+      grid:{A1:'Vendedor',B1:'Região',C1:'Valor',A2:'Bruno',B2:'Norte',C2:1980.5,A3:'Carlos',B3:'Norte',C3:2035.6,A4:'Ana',B4:'Norte',C4:1350,A5:'Carlos',B5:'Sul',C5:2300,A6:'Ana',B6:'Leste',C6:1870,A7:'Bruno',B7:'Leste',C7:3050,A8:'Carlos',B8:'Sul',C8:3520,A9:'Bruno',B9:'Norte',C9:2950,E2:'Carlos no Sul:'},
+      cols:6, rows:9, widths:[76,66,74,14,110,70], alvo:'F2', func:'CONT.SES', resp:2, testes:[{set:{B5:'Norte'}, resp:1}],
+      dica:'Em "3. Contar e somar com condição", veja o modelo do CONT.SES: os critérios vêm em pares (onde procurar ; o que procurar). Teste o exemplo da Ana no Norte no laboratório dos vendedores.' }
+   ]},
+ { titulo:'PROCV e datas',
+   rev:`<h3 id="i-procv">1. PROCV: procurar numa tabela</h3>
+   <p>O PROCV procura um valor na <b>primeira coluna</b> de uma tabela e traz uma informação de <b>outra coluna da mesma linha</b>. Ele tem 4 partes:</p>
+   <p><code>=PROCV(valor procurado ; tabela ; nº da coluna ; 0)</code></p>
+   <ul><li><b>Valor procurado</b>: o que você quer encontrar, como o ID do jogador (pode ser uma célula, como G2).</li>
+   <li><b>Tabela</b>: onde procurar, começando pela coluna onde está o valor procurado (ex.: A2:E8).</li>
+   <li><b>Nº da coluna</b>: de qual coluna da tabela vem a resposta, contando a partir da primeira (1, 2, 3…).</li>
+   <li><b>0</b> (ou FALSO): quer dizer "procure o valor <b>exato</b>".</li></ul>
+   <p>Se o valor não existir, aparece <b>#N/D</b>. Com <code>SEERRO</code> dá para trocar o erro por uma mensagem.</p>
+   <div data-demo="lab" data-lab="procv" data-lbl="Laboratório: busca de jogadores"></div>
+   <h3 id="i-datas">2. Datas e horas</h3>
+   <p>O Excel guarda cada data como um <b>número de dias</b>. Por isso dá para fazer conta com datas!</p>
+   <ul><li><code>=HOJE()</code>: a data de hoje (muda sozinha todo dia). <code>=AGORA()</code>: a data <b>e a hora</b> de agora.</li>
+   <li><code>=DATA(ano;mês;dia)</code>: monta uma data. <code>=DIA()</code>, <code>=MÊS()</code> e <code>=ANO()</code> pegam um pedaço da data.</li>
+   <li>Para saber <b>quantos dias</b> há entre duas datas: data final <b>menos</b> data inicial (<code>=C2-B2</code>), ou <code>=DIAS(final;inicial)</code>.</li></ul>
+   <div data-demo="lab" data-lab="datas" data-lbl="Laboratório: datas"></div>`,
+   q: [
+    { id:'i8', tipo:'cadeado', enun:'Abra o cadeado do PROCV! O ID do jogador está em <b>G2</b>. Monte a fórmula que traz a <b>Plataforma</b> desse jogador.',
+      molde:'=PROCV({0};{1};{2};{3})', r0:2,
+      rodas:[{ops:['G2','B2','H2','"Switch"'], c:0},{ops:['A2:E8','B2:E8','G2:H2','A1:A8'], c:0},{ops:['1','2','3','5'], c:2},{ops:['0','1'], c:0}],
+      grid:{A1:'ID',B1:'Jogador',C1:'Plataforma',D1:'Horas',E1:'Conquistas',A2:1005,B2:'João',C2:'Xbox',D2:10,E2:20,A3:2050,B3:'Carlos',C3:'Switch',D3:15,E3:30,A4:3890,B4:'Mendes',C4:'Playstation',D4:30,E4:90,A5:6891,B5:'Pedro',C5:'PC',D5:60,E5:120,A6:8060,B6:'Junior',C6:'Switch',D6:25,E6:50,A7:1111,B7:'Jairo',C7:'Playstation',D7:15,E7:10,A8:1201,B8:'Antônio',C8:'PC',D8:100,E8:112,G1:'ID buscado',G2:8060,H1:'Plataforma'},
+      cols:8, rows:8, widths:[50,66,88,50,82,10,82,90], colRes:'H',
+      dica:'Releia as 4 partes em "1. PROCV": o que procurar, onde procurar (começando pela coluna do ID), de qual coluna vem a resposta e como pedir o valor exato. Conte as colunas da tabela a partir do ID.' },
+    { id:'i9', tipo:'mc', enun:'O recibo de uma loja precisa mostrar a <b>data e a hora</b> exatas em que foi impresso. Qual fórmula usar?', ops:['=AGORA()','=HOJE()','=DATA(2026;12;9)','=ANO(B2)'], c:0,
+      dica:'Em "2. Datas e horas", compare HOJE e AGORA: uma delas traz também a hora. No laboratório de datas, toque nas duas.' },
+    { id:'i10', tipo:'formula', enun:'Escreva na célula <b>D2</b> uma fórmula que calcule <b>quantos dias</b> há entre o início do curso (B2) e o fim (C2).',
+      grid:{A1:'Aluno',B1:'Início',C1:'Fim',D1:'Dias',A2:'Lia',B2:'01/12/2026',C2:'20/12/2026'}, cols:4, rows:3, widths:[60,96,96,80], alvo:'D2', refs:['B2','C2'], resp:19,
+      testes:[{set:{B2:'10/12/2026'}, resp:10}],
+      dica:'Veja o último item de "2. Datas e horas": é a data final menos a data inicial (ou a função DIAS). Teste no laboratório de datas.' }
+   ]}
  ]}
 };
-const ORDEM = ['word','excel','ppt'];
+const ORDEM = ['word','excel','ppt','info2'];
 
 /* ============ ESTADO ============ */
 let S = null;
@@ -887,7 +1224,7 @@ function render(){
 function telaInicio(){
   setColor(null);
   app.innerHTML = `
-  <div style="margin-top:18px"><span class="tag">Informática Básica · 2026.2</span>
+  <div style="margin-top:18px"><span class="tag">Informática · 2026.2</span>
   <h1>Prova de Recuperação</h1>
   <p class="mute" style="max-width:62ch">Cada prova tem 3 etapas. Em cada etapa você primeiro <b>revisa</b> o assunto, com explicação e exemplos para testar, e depois responde as <b>questões</b>. Se errar, ganha uma dica e mais uma chance.</p></div>
   <div class="card">
@@ -951,11 +1288,13 @@ function telaQ(p, bi, qi){
   const showNext = () => { bOk.textContent = qi+1 < B.q.length ? 'Próxima questão →' : 'Concluir etapa →'; bOk.onclick = () => { if(qi+1 < B.q.length){ S.qi++; } else { S.fase = 'fimbloco'; } go(); }; };
   if(R.done){ lock(); fb.innerHTML = `<div class="fb neu">Resposta já registrada.</div>`; showNext(); }
   else if(R.t === 1){ fb.innerHTML = `<div class="fb">Ainda não. <b>Dica:</b> ${q.dica}<br><span class="small">Você tem mais uma chance (vale meio ponto).</span></div>`; }
-  bOk.onclick = () => {
+  bOk.onclick = async () => {
     const v = W.get();
     if(v === null){ fb.innerHTML = `<div class="fb neu">${W.falta || 'Responda antes de confirmar.'}</div>`; return; }
     const res = W.check(v); R.t++;
+    if(res.anim){ bOk.disabled = true; $('#qw').style.pointerEvents = 'none'; fb.innerHTML = ''; await res.anim; bOk.disabled = false; $('#qw').style.pointerEvents = ''; }
     if(q.tipo === 'formula') (R.f = R.f || []).push(v);
+    if(q.tipo === 'cadeado') (R.f = R.f || []).push(v.map((x, k) => q.rodas[k].ops[x]).join(' | '));
     if(res.ok){ R.pts = R.t === 1 ? 1 : 0.5; R.done = true; fb.innerHTML = `<div class="fb ok">✅ Certo! ${R.t === 1 ? '+1 ponto.' : '+½ ponto.'}</div>`; lock(); showNext(); }
     else if(R.t === 1){ fb.innerHTML = `<div class="fb">Ainda não${res.parcial ? ` (${res.parcial})` : ''}. <b>Dica:</b> ${q.dica}<br><span class="small">Você tem mais uma chance (vale meio ponto). Toque em 📖 Rever a explicação se precisar.</span></div>`; }
     else { R.pts = 0; R.done = true; fb.innerHTML = `<div class="fb neu">Resposta registrada. Vamos seguir. Depois, vale revisar este ponto com calma.</div>`; lock(); showNext(); }
@@ -1051,6 +1390,139 @@ const WIDGETS = {
     return { get: () => { const s = $('#numIn', el).value.trim().replace(/\s/g, '').replace(/^R\$/i, ''); if(!s) return null; const n = parseFloat(s.replace(/\.(?=\d{3}\b)/g, '').replace(',', '.')); return isNaN(n) ? null : n; },
       check: v => ({ok: Math.abs(v - q.resp) < 0.001}), falta:'Digite um número antes de confirmar.' };
   },
+  fios(q, el){
+    /* ligar com fios: arraste (ou toque e toque) do terminal da esquerda até o da direita */
+    const L = q.pares.map((p, i) => i), Rr = shuffle(q.pares.map((p, i) => i));
+    const link = {}; const fixo = {}; let pick = null, drag = null;
+    el.innerHTML = `<p class="pick-hint">Arraste de um item da esquerda até o par dele na direita para ligar o fio (ou toque num e depois no outro). Para desfazer, toque de novo no item. Quando confirmar, a energia vai correr pelos fios.</p>
+      <div class="fios"><svg aria-hidden="true"></svg>
+      ${L.map((i, n) => `<div class="fn l" data-l="${i}" style="grid-row:${n+1}" tabindex="0">${q.pares[i][0]}<span class="tm"></span></div>`).join('')}
+      ${Rr.map((i, n) => `<div class="fn r" data-r="${i}" style="grid-row:${n+1}" tabindex="0"><span class="tm"></span>${esc(q.pares[i][1])}</div>`).join('')}</div><div class="curtos"></div>`;
+    const box = $('.fios', el), svg = $('svg', box), NS = 'http://www.w3.org/2000/svg';
+    const pt = (node) => { const b = box.getBoundingClientRect(), t = $('.tm', node).getBoundingClientRect(); return [t.left + t.width/2 - b.left, t.top + t.height/2 - b.top]; };
+    const curva = (a, b) => { const dx = Math.max(30, (b[0]-a[0]) * .5); return `M${a[0]},${a[1]} C${a[0]+dx},${a[1]} ${b[0]-dx},${b[1]} ${b[0]},${b[1]}`; };
+    const cores = ['#1d5fa8','#8a3fbf','#c06000','#0b6a6a','#b0006e'];
+    function draw(){
+      svg.innerHTML = '';
+      Object.entries(link).forEach(([l, r], n) => {
+        const p = document.createElementNS(NS, 'path'); p.setAttribute('d', curva(pt($(`.fn.l[data-l="${l}"]`, box)), pt($(`.fn.r[data-r="${r}"]`, box))));
+        p.setAttribute('fill', 'none'); p.setAttribute('stroke', fixo[l] ? '#1e7d3a' : cores[n % cores.length]); p.setAttribute('stroke-width', '4'); p.setAttribute('stroke-linecap', 'round'); p.dataset.l = l;
+        svg.appendChild(p);
+      });
+      if(drag){ const p = document.createElementNS(NS, 'path'); p.setAttribute('d', curva(drag.a, drag.b)); p.setAttribute('fill', 'none'); p.setAttribute('stroke', '#f2b705'); p.setAttribute('stroke-width', '4'); p.setAttribute('stroke-dasharray', '6 6'); svg.appendChild(p); }
+      $$('.fn', box).forEach(n => { const on = n.dataset.l !== undefined ? link[n.dataset.l] !== undefined : Object.values(link).includes(n.dataset.r); n.classList.toggle('on', on); n.classList.toggle('pick', !!pick && ((pick.s === 'l' && n.dataset.l === pick.i) || (pick.s === 'r' && n.dataset.r === pick.i))); });
+    }
+    const liga = (l, r) => { if(fixo[l] || Object.keys(fixo).some(k => link[k] === r)) return; for(const k of Object.keys(link)) if(link[k] === r) delete link[k]; link[l] = r; };
+    const desliga = n => { if(n.dataset.l !== undefined){ if(!fixo[n.dataset.l]) delete link[n.dataset.l]; } else { const k = Object.keys(link).find(k => link[k] === n.dataset.r); if(k !== undefined && !fixo[k]) delete link[k]; } };
+    box.addEventListener('pointerdown', e => {
+      const n = e.target.closest('.fn'); if(!n || n.classList.contains('lockd')) return;
+      const s = n.dataset.l !== undefined ? 'l' : 'r', i = n.dataset[s];
+      drag = {s, i, n, a: pt(n), b: pt(n), moved: false, x: e.clientX, y: e.clientY};
+      n.setPointerCapture && n.setPointerCapture(e.pointerId);
+    });
+    box.addEventListener('pointermove', e => {
+      if(!drag) return; if(Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) drag.moved = true;
+      if(drag.moved){ const b = box.getBoundingClientRect(); drag.b = [e.clientX - b.left, e.clientY - b.top]; draw(); }
+    });
+    const fim = e => {
+      if(!drag) return; const d = drag; drag = null;
+      if(d.moved){
+        const alvo = document.elementFromPoint(e.clientX, e.clientY); const n2 = alvo && alvo.closest && alvo.closest('.fn');
+        if(n2 && box.contains(n2)){ const s2 = n2.dataset.l !== undefined ? 'l' : 'r'; if(s2 !== d.s) liga(d.s === 'l' ? d.i : n2.dataset.l, d.s === 'r' ? d.i : n2.dataset.r); }
+        pick = null; draw(); return;
+      }
+      /* toque simples */
+      const ligado = d.s === 'l' ? link[d.i] !== undefined : Object.values(link).includes(d.i);
+      if(ligado && !pick){ desliga(d.n); draw(); return; }
+      if(!pick || pick.s === d.s){ pick = {s: d.s, i: d.i}; draw(); return; }
+      liga(d.s === 'l' ? d.i : pick.i, d.s === 'r' ? d.i : pick.i); pick = null; draw();
+    };
+    box.addEventListener('pointerup', fim); box.addEventListener('pointercancel', () => { drag = null; draw(); });
+    const ro = new ResizeObserver(() => draw()); ro.observe(box);
+    requestAnimationFrame(draw);
+    /* animação da energia */
+    function energia(){
+      return new Promise(done => {
+        const paths = $$('path', svg); let falta = paths.length; if(!falta) return done();
+        paths.forEach((p, n) => {
+          const l = p.dataset.l, certo = link[l] == l, len = p.getTotalLength();
+          const e1 = document.createElementNS(NS, 'path'); e1.setAttribute('d', p.getAttribute('d')); e1.setAttribute('fill', 'none'); e1.setAttribute('stroke', '#ffe14d'); e1.setAttribute('stroke-width', '7'); e1.setAttribute('stroke-linecap', 'round'); e1.style.filter = 'drop-shadow(0 0 5px #ffd000)';
+          e1.style.strokeDasharray = `26 ${len + 30}`; svg.appendChild(e1);
+          const ate = certo ? len : len * .5;
+          const anim = e1.animate([{strokeDashoffset: 26}, {strokeDashoffset: -ate + 13}], {duration: certo ? 900 : 650, delay: n * 160, easing: 'ease-in', fill: 'forwards'});
+          anim.onfinish = () => {
+            if(certo){ p.setAttribute('stroke', '#1e7d3a'); p.setAttribute('stroke-width', '5'); e1.remove(); $(`.fn.l[data-l="${l}"]`, box).classList.add('lit'); $(`.fn.r[data-r="${link[l]}"]`, box).classList.add('lit'); }
+            else {
+              const m = p.getPointAtLength(len * .5);
+              p.setAttribute('stroke', '#b3261e'); p.setAttribute('stroke-dasharray', '5 7'); e1.remove();
+              const g = document.createElementNS(NS, 'g'); g.innerHTML = `<circle cx="${m.x}" cy="${m.y}" r="14" fill="#ff6b3d" style="transform-origin:${m.x}px ${m.y}px;animation:sparkk .6s ease-out forwards"/><text x="${m.x}" y="${m.y+7}" text-anchor="middle" font-size="22">⚡</text>`; svg.appendChild(g);
+              $(`.fn.l[data-l="${l}"]`, box).classList.add('bad');
+            }
+            if(--falta === 0) setTimeout(done, 350);
+          };
+        });
+      });
+    }
+    let tent = 0;
+    return {
+      get: () => Object.keys(link).length === q.pares.length ? {...link} : null,
+      falta: 'Ligue todos os fios antes de confirmar.',
+      check(v){
+        tent++;
+        const erradas = Object.entries(v).filter(([l, r]) => l != r).map(([l]) => l);
+        const c = q.pares.length - erradas.length;
+        const anim = energia().then(() => {
+          $('.curtos', el).innerHTML = erradas.map(l => `<div class="curto">⚡ <b>Curto no fio de ${q.pares[l][0]}</b>: ${q.pares[l][2] || 'releia a explicação deste item.'}</div>`).join('');
+          if(erradas.length && tent === 1) setTimeout(() => {
+            Object.keys(link).forEach(l => { if(l == link[l]) fixo[l] = true; else delete link[l]; });
+            $$('.fn', box).forEach(n => { n.classList.remove('bad'); if(n.classList.contains('lit')) n.classList.add('lockd'); });
+            $$('g', svg).forEach(g => g.remove()); draw();
+          }, 1600);
+        });
+        return {ok: erradas.length === 0, parcial: `${c} de ${q.pares.length} fios com energia`, anim};
+      }
+    };
+  },
+  cadeado(q, el){
+    /* cadeado de rodas: gira as funções até formar a combinação certa */
+    const pos = q.rodas.map(r => { let k; do { k = Math.floor(Math.random() * r.ops.length); } while(k === r.c && r.ops.length > 1); return k; });
+    const partes = q.molde.split(/(\{\d\})/);
+    el.innerHTML = `${q.cena ? `<div class="box" style="margin-top:0">${q.cena}</div>` : ''}
+      <div class="lockw"><div class="shackle"></div><div class="lockbody"><div class="fline">${partes.map(p => { const m = p.match(/^\{(\d)\}$/); return m ? `<span class="wheel" data-w="${m[1]}"><button type="button" data-d="-1" aria-label="Girar para cima">▲</button><span class="win2"><span>${esc(q.rodas[+m[1]].ops[pos[+m[1]]])}</span></span><button type="button" data-d="1" aria-label="Girar para baixo">▼</button></span>` : `<span>${esc(p.replace(/\{r\}/g, q.r0 || 2))}</span>`; }).join('')}</div>
+      <div class="lockhint">Gire as rodas ▲▼ até formar a fórmula certa</div></div></div>
+      ${q.grid ? `<p class="small mute" style="margin:6px 0">Planilha de teste: a coluna <b>${q.colRes}</b> usa a combinação que está no cadeado agora.</p><div style="max-width:560px">${excelWin(q.grid, {cols:q.cols, rows:q.rows, widths:q.widths})}</div>` : ''}`;
+    const lockw = $('.lockw', el);
+    const preview = () => {
+      if(!q.grid) return;
+      const cells = {...q.grid};
+      (q.linhas || [q.r0 || 2]).forEach(r => { cells[q.colRes + r] = q.molde.replace(/\{(\d)\}/g, (_, k) => q.rodas[+k].ops[pos[+k]]).replace(/\{r\}/g, r); });
+      fillGrid(el, cells);
+      (q.linhas || [q.r0 || 2]).forEach(r => { const td = $(`td[data-ref="${q.colRes}${r}"]`, el); td.style.background = '#fff6d6'; });
+      $('[data-k=namebox]', el).textContent = q.colRes + (q.r0 || 2);
+      $('.fxin', el).value = cells[q.colRes + (q.r0 || 2)];
+    };
+    preview();
+    el.addEventListener('click', e => {
+      const b = e.target.closest('.wheel button'); if(!b) return;
+      const w = b.closest('.wheel'), k = +w.dataset.w, d = +b.dataset.d, R = q.rodas[k];
+      pos[k] = (pos[k] + d + R.ops.length) % R.ops.length;
+      const win = $('.win2', w), velho = $('span', win);
+      const novo = document.createElement('span'); novo.textContent = R.ops[pos[k]]; novo.className = d > 0 ? 'dn' : 'up';
+      win.appendChild(novo); velho.style.position = 'absolute'; velho.className = d > 0 ? 'up' : 'dn';
+      requestAnimationFrame(() => requestAnimationFrame(() => { novo.className = ''; }));
+      setTimeout(() => velho.remove(), 200);
+      lockw.classList.remove('shake', 'open'); preview();
+    });
+    return {
+      get: () => pos.slice(),
+      check(v){
+        const ok = v.every((x, k) => x === q.rodas[k].c);
+        const certas = v.filter((x, k) => x === q.rodas[k].c).length;
+        lockw.classList.remove('shake'); void lockw.offsetWidth; lockw.classList.add(ok ? 'open' : 'shake');
+        return {ok, parcial: `${certas} de ${q.rodas.length} rodas certas`, anim: new Promise(r => setTimeout(r, ok ? 700 : 550))};
+      }
+    };
+  },
   formula(q, el){
     const cells = {...q.grid};
     const W = {falta:'Escreva a fórmula na célula ' + q.alvo + ' antes de confirmar.'};
@@ -1066,13 +1538,12 @@ const WIDGETS = {
       cells[q.alvo] = f; draw();
       const v = calcCell(cells, q.alvo);
       if(!f.startsWith('=')) res.innerHTML = 'Sem o <b>=</b> no começo, o Excel não calcula: ele só guarda o texto.';
-      else if(typeof v === 'string' && v.startsWith('#')) res.innerHTML = `A célula mostrou <b>${v}</b>: o Excel não entendeu a fórmula. Confira o nome da função, os parênteses, o <b>;</b> e o <b>:</b>.`;
-      else res.innerHTML = `${q.alvo} mostra <b>${fmtN(v)}</b>.`;
+      else if(typeof v === 'string' && v.startsWith('#')) res.innerHTML = `A célula mostrou <b>${v}</b>: ${explicaErro(v)}`;
+      else res.innerHTML = `${q.alvo} mostra <b>${esc(mostra(f, v))}</b>.`;
     };
     fxin.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); calc(); } });
     $('#fCalc', el).onclick = calc;
     el.addEventListener('click', e => { const td = e.target.closest('td[data-ref]'); if(td && td.dataset.ref !== q.alvo){ res.innerHTML = `Nesta questão, a fórmula vai na célula <b>${q.alvo}</b>. As outras células são os dados.`; fxin.focus(); } });
-    const norm = s => s.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s/g, '');
     W.get = () => {
       calc();
       const f = fxin.value.trim();
@@ -1080,14 +1551,18 @@ const WIDGETS = {
       if(!f.startsWith('=')){ W.falta = 'Uma fórmula sempre começa com o sinal de <b>=</b>. Corrija e confirme de novo.'; return null; }
       return f;
     };
+    const igual = (v, e) => typeof e === 'number' ? (typeof v === 'number' && Math.abs(v - e) < 0.01) : norm(String(v)).trim() === norm(String(e)).trim();
     W.check = f => {
-      const n = norm(f), v = calcCell(cells, q.alvo);
-      const okVal = typeof v === 'number' && Math.abs(v - q.resp) < 0.001;
+      const n = norm(f).replace(/\s/g, ''), v = calcCell(cells, q.alvo);
+      const okVal = igual(v, q.resp);
       const okFunc = !q.func || n.includes(q.func + '(');
       const okRefs = !q.refs || q.refs.every(r => new RegExp(r + '(?![0-9])').test(n));
-      if(okVal && !okFunc) return {ok:false, parcial:`o resultado bate, mas a questão pede a função ${q.func === 'MEDIA' ? 'MÉDIA' : q.func}`};
-      if(okVal && !okRefs) return {ok:false, parcial:`o resultado bate, mas a fórmula precisa usar a célula ${q.refs.join(', ')}`};
-      return {ok: okVal && okFunc && okRefs};
+      const okTestes = !q.testes || q.testes.every(t => { const c2 = {...cells, ...t.set}; return igual(calcCell(c2, q.alvo), t.resp); });
+      const nomeF = {MEDIA:'MÉDIA', MAXIMO:'MÁXIMO', MINIMO:'MÍNIMO'}[q.func] || q.func;
+      if(okVal && !okFunc) return {ok:false, parcial:`o resultado bate, mas a questão pede a função ${nomeF}`};
+      if(okVal && !okRefs) return {ok:false, parcial:`o resultado bate, mas a fórmula precisa usar as células ${q.refs.join(' e ')}`};
+      if(okVal && !okTestes) return {ok:false, parcial:'o resultado bate com estes dados, mas a fórmula erra quando os dados da planilha mudam. Confira a comparação e use as células, não um número pronto'};
+      return {ok: okVal && okFunc && okRefs && okTestes};
     };
     return W;
   }
@@ -1101,7 +1576,7 @@ function resumo(){
 function minutos(){ return Math.max(1, Math.round(((S.t1 || Date.now()) - S.t0) / 60000)); }
 function payload(){
   const nt = p => S.provas.includes(p) ? nota(p) : null;
-  return { nome:S.nome, turma:S.turma, provas:S.provas.map(p => PROVAS[p].nome).join(', '), nota_word:nt('word'), nota_excel:nt('excel'), nota_powerpoint:nt('ppt'), tempo_min:Math.min(999, minutos()),
+  return { nome:S.nome, turma:S.turma, provas:S.provas.map(p => PROVAS[p].nome).join(', '), nota_word:nt('word'), nota_excel:nt('excel'), nota_powerpoint:nt('ppt'), nota_info2:nt('info2'), tempo_min:Math.min(999, minutos()),
     detalhes:{ resumo:resumo(), respostas:S.resp, inicio:new Date(S.t0).toISOString(), versao:'recup-2026.2-v1' } };
 }
 async function enviar(){
@@ -1111,7 +1586,7 @@ async function enviar(){
 }
 function comprovante(){
   const d = new Date(S.t1 || Date.now());
-  let t = `COMPROVANTE · PROVA DE RECUPERAÇÃO · INFORMÁTICA BÁSICA 2026.2\r\nSecretaria de Cultura do Eusébio · Prof. Adauto\r\n\r\n`;
+  let t = `COMPROVANTE · PROVA DE RECUPERAÇÃO · INFORMÁTICA 2026.2\r\nSecretaria de Cultura do Eusébio · Prof. Adauto\r\n\r\n`;
   t += `Aluno: ${S.nome}\r\nHorário: ${S.turma}\r\nData: ${d.toLocaleString('pt-BR')}\r\nTempo de prova: ${minutos()} min\r\n\r\n`;
   S.provas.forEach(p => {
     t += `PROVA DE ${PROVAS[p].nome.toUpperCase()}: NOTA ${fmtN(nota(p))} de 10\r\n`;
