@@ -42,6 +42,9 @@ code{background:#eef1f5;padding:1px 6px;border-radius:5px;font-size:.92em;overfl
 .top{position:sticky;top:0;z-index:20;background:#fffffff0;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
 .top .in{max-width:860px;margin:0 auto;padding:8px max(4vw,14px);display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center;font-size:14px}
 .top .nm{font-weight:700}.top .sp{flex:1}
+.reset{min-height:36px;padding:4px 12px;border-radius:8px;border:0;background:#c62828;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.reset:hover{background:#a51f1f}.reset:focus-visible{outline:3px solid #c62828;outline-offset:2px}
+.btn.danger{background:#c62828;border-color:#c62828;color:#fff;font-weight:700}
 .bar{height:6px;background:#ece8df}.bar i{display:block;height:100%;width:0;background:var(--c);transition:width .4s}
 
 /* início */
@@ -186,7 +189,7 @@ table.g td.h{font-weight:700;background:#f7faf8}
 </style>
 </head>
 <body>
-<header class="top hide" id="top"><div class="in"><span class="nm" id="tNome"></span><span id="tProva"></span><span class="sp"></span><span id="tCont" class="mute"></span></div><div class="bar"><i id="tBar"></i></div></header>
+<header class="top hide" id="top"><div class="in"><span class="nm" id="tNome"></span><span id="tProva"></span><span class="sp"></span><span id="tCont" class="mute"></span><button class="reset hide" id="bReset" type="button">↺ Recomeçar</button></div><div class="bar"><i id="tBar"></i></div></header>
 <main class="wrap" id="app"></main>
 <div class="modal hide" id="modal" role="dialog" aria-modal="true" aria-label="Revisão"><div class="mbox"><button class="btn x" id="mClose">Fechar ✕</button><div id="mBody"></div></div></div>
 
@@ -861,6 +864,7 @@ function topbar(){
   if(!S || !S.provas){ $('#top').classList.add('hide'); return; }
   $('#top').classList.remove('hide');
   $('#tNome').textContent = S.nome.split(' ')[0];
+  $('#bReset').classList.toggle('hide', !!S.fim);
   const p = S.provas[S.pi];
   $('#tProva').textContent = p && !S.fim ? 'Prova de ' + PROVAS[p].nome : 'Resultado';
   const tot = S.provas.length * 10; let feitas = 0;
@@ -887,8 +891,8 @@ function telaInicio(){
   <h1>Prova de Recuperação</h1>
   <p class="mute" style="max-width:62ch">Cada prova tem 3 etapas. Em cada etapa você primeiro <b>revisa</b> o assunto, com explicação e exemplos para testar, e depois responde as <b>questões</b>. Se errar, ganha uma dica e mais uma chance.</p></div>
   <div class="card">
-    <div class="field"><label for="iNome">Seu nome completo</label><input type="text" id="iNome" autocomplete="name" maxlength="100" placeholder="Ex.: Maria José da Silva"></div>
-    <div class="field"><label for="iTurma">Seu horário de aula</label><select id="iTurma"><option value="">Escolha…</option>${TURMAS.map(t => `<option>${t}</option>`).join('')}</select></div>
+    <div class="field"><label for="iNome">Seu nome completo</label><input type="text" id="iNome" autocomplete="name" maxlength="100" placeholder="Ex.: Maria José da Silva" value="${esc(PREV.nome || '')}"></div>
+    <div class="field"><label for="iTurma">Seu horário de aula</label><select id="iTurma"><option value="">Escolha…</option>${TURMAS.map(t => `<option ${PREV.turma === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
     <fieldset><legend style="font-weight:700">Quais provas você vai fazer? <span class="mute small" style="font-weight:400">(pode marcar mais de uma)</span></legend>
     <div class="choices">${ORDEM.map(k => { const P = PROVAS[k]; return `<label class="choice" style="--cc:${P.cor}"><input type="checkbox" value="${k}"><span class="ic" style="background:${P.cor}">${P.ic}</span><div><b>${P.nome}</b><br><span>${P.desc}</span></div></label>`; }).join('')}</div></fieldset>
     <button class="btn pri" id="bIni" style="width:100%;margin-top:8px">Iniciar a prova</button>
@@ -1154,7 +1158,7 @@ function telaFinal(){
   br.onclick = tentar;
   $('#bSalvar').onclick = async () => { await salvarTxt(); libera(); };
   libera();
-  bl.onclick = () => { if(!confirm('Liberar o computador? Sua prova já foi enviada e salva.')) return; try { localStorage.removeItem(CFG.store); } catch(e){} S = null; $('#top').classList.add('hide'); render(); window.scrollTo(0, 0); };
+  bl.onclick = () => { if(!confirm('Liberar o computador? Sua prova já foi enviada e salva.')) return; try { localStorage.removeItem(CFG.store); } catch(e){} S = null; PREV = {}; $('#top').classList.add('hide'); render(); window.scrollTo(0, 0); };
   $('#bProf').onclick = areaProf;
 }
 function areaProf(){
@@ -1163,9 +1167,35 @@ function areaProf(){
   if(s !== CFG.senha){ alert('Senha incorreta.'); return; }
   if(confirm('Apagar a prova deste computador e voltar para a tela inicial (para o próximo aluno)?' + (S && S.fim && !S.enviado ? '\n\nATENÇÃO: o resultado deste aluno AINDA NÃO FOI ENVIADO.' : ''))){
     try { localStorage.removeItem(CFG.store); } catch(e){}
-    S = null; $('#top').classList.add('hide'); render(); window.scrollTo(0, 0);
+    S = null; PREV = {}; $('#top').classList.add('hide'); render(); window.scrollTo(0, 0);
   }
 }
+
+/* ============ RECOMEÇAR (antes de terminar) ============ */
+let PREV = {};
+function pedirReset(){
+  if(!S || S.fim) return;
+  const feitas = S.provas.reduce((n, p) => n + Object.values(S.resp[p] || {}).filter(r => r.done).length, 0);
+  $('#mBody').innerHTML = `<h2 style="color:#c62828">Recomeçar a prova?</h2>
+    <p>Use isto só se você <b>escolheu a prova errada</b> ou marcou algo por engano no começo.</p>
+    <div class="box" style="border-color:#c62828;background:#fbeceb"><b>O que vai acontecer:</b>
+    <ul style="margin:6px 0 0;padding-left:1.2em">
+      <li>Todas as respostas que você já deu${feitas ? ` (<b>${feitas} ${feitas === 1 ? 'questão' : 'questões'}</b>)` : ''} serão <b>apagadas</b>.</li>
+      <li>As provas que você marcou (${S.provas.map(p => PROVAS[p].nome).join(', ')}) serão desmarcadas.</li>
+      <li>Você volta para a tela inicial para escolher as provas de novo. Seu nome e horário continuam preenchidos.</li>
+      <li>Nada foi enviado ao professor ainda, e nada será enviado agora.</li>
+    </ul></div>
+    <div class="row"><button class="btn danger" id="rSim">Sim, apagar tudo e recomeçar</button><button class="btn" id="rNao">Não, continuar a prova</button></div>`;
+  $('#modal').classList.remove('hide'); document.body.style.overflow = 'hidden';
+  $('#rNao').onclick = fecharRev;
+  $('#rSim').onclick = () => {
+    if(!S || S.fim) return fecharRev();
+    PREV = {nome:S.nome, turma:S.turma};
+    try { localStorage.removeItem(CFG.store); } catch(e){}
+    S = null; fecharRev(); $('#top').classList.add('hide'); render(); window.scrollTo(0, 0);
+  };
+}
+$('#bReset').onclick = pedirReset;
 
 /* ============ INÍCIO ============ */
 S = load();
