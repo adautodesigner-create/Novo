@@ -205,10 +205,11 @@ table.g td.h{font-weight:700;background:#f7faf8}
 .lockw{display:flex;flex-direction:column;align-items:center;margin:4px 0 8px}
 .shackle{width:120px;height:70px;border:16px solid #9aa3ad;border-bottom:0;border-radius:70px 70px 0 0;margin-bottom:-6px;transition:transform .6s cubic-bezier(.3,1.6,.5,1);transform-origin:right bottom}
 .lockw.open .shackle{transform:translateY(-22px) rotate(-14deg)}
-.lockbody{background:linear-gradient(180deg,#4a5260,#2d333d);border-radius:16px;padding:16px 12px 14px;box-shadow:0 6px 18px #0003;max-width:100%;overflow-x:auto}
+.lockbody{background:linear-gradient(180deg,#4a5260,#2d333d);border-radius:16px;padding:16px 12px 14px;box-shadow:0 6px 18px #0003;max-width:100%}
+.fline>span:not(.wheel){padding-bottom:12px;white-space:normal;word-break:break-all}
 .lockw.open .lockbody{box-shadow:0 0 0 4px #33d17a,0 6px 24px #33d17a88}
 .lockw.shake .lockbody{animation:shake .5s}
-.fline{display:flex;align-items:center;flex-wrap:nowrap;gap:2px;font-family:Consolas,"Cascadia Mono",monospace;font-size:clamp(13px,3.2vw,17px);color:#e9edf2;white-space:nowrap}
+.fline{display:flex;align-items:flex-end;flex-wrap:wrap;justify-content:center;row-gap:10px;gap:2px;font-family:Consolas,"Cascadia Mono",monospace;font-size:clamp(13px,3.2vw,17px);color:#e9edf2;white-space:nowrap}
 .wheel{display:inline-flex;flex-direction:column;align-items:center;margin:0 2px}
 .wheel button{width:100%;min-width:40px;height:26px;border:0;background:#5d6676;color:#fff;cursor:pointer;font-size:12px;line-height:1}
 .wheel button:first-child{border-radius:8px 8px 0 0}.wheel button:last-child{border-radius:0 0 8px 8px}
@@ -216,6 +217,8 @@ table.g td.h{font-weight:700;background:#f7faf8}
 .wheel .win2{position:relative;overflow:hidden;height:38px;min-width:58px;background:linear-gradient(180deg,#bfc6cf,#fff 30%,#fff 70%,#bfc6cf);color:#1f2328;display:grid;place-items:center;padding:0 8px;font-weight:700;border-left:2px solid #2d333d;border-right:2px solid #2d333d}
 .wheel .win2 span{display:block;transition:transform .18s}
 .wheel .win2 span.up{transform:translateY(-100%)}.wheel .win2 span.dn{transform:translateY(100%)}
+.passos{background:#fffaf0;border:1px solid #f0dcae;border-radius:10px;padding:10px 14px;margin:10px 0;font-size:15.5px}.passos ol{margin:6px 0 0;padding-left:1.3em}.passos li{margin:5px 0}
+.wheel .wl{font-family:Lexend,system-ui,sans-serif;font-size:10.5px;line-height:1.15;color:#ffd166;text-align:center;margin-bottom:3px;white-space:nowrap}
 .lockhint{color:#c3cad4;font-size:12px;margin-top:8px;text-align:center;font-family:Lexend,system-ui,sans-serif}
 </style>
 </head>
@@ -1135,13 +1138,18 @@ info2: { nome:'Informática 2', cor:'#0b6a6a', soft:'#e2f0ef', ic:'2', desc:'Exc
    <li>Critério com comparação vai entre aspas: <code>"&gt;2000"</code>.</li></ul>
    <div data-demo="lab" data-lab="cond" data-lbl="Laboratório: a base de vendedores"></div>`,
    q: [
-    { id:'i4', tipo:'cadeado', enun:'Abra o cadeado! Gire as rodas até formar a fórmula certa para a situação abaixo.',
-      cena:'🚪 Na entrada de um evento, só pode entrar quem for <b>maior de idade (18 anos ou mais)</b> <b>e</b> já tiver <b>pago</b> o ingresso. Os dois ao mesmo tempo.',
+    { id:'i4', tipo:'cadeado', enun:'Abra o cadeado! Ele só abre quando a fórmula estiver certa.',
+      cena:'🚪 <b>A situação:</b> na porta de um evento, só pode entrar quem tem <b>18 anos ou mais</b> <b>E</b> já <b>pagou</b> o ingresso. Precisa ter as <b>duas</b> coisas.<br>✅ <b>Devem entrar:</b> Ana (20 anos, pagou) e Duda (18 anos, pagou).<br>⛔ <b>Devem ser barrados:</b> Beto (só tem 16 anos) e Caio (ainda não pagou).',
+      passos:['A fórmula do cadeado diz: <b>SE</b> a pessoa tiver a idade <b>E</b> tiver pago, mostre "Entra"; se não, mostre "Barrado".',
+        'Gire a <b>roda 1</b> até achar a função que faz uma pergunta e dá uma resposta para "sim" e outra para "não".',
+        'Gire a <b>roda 2</b> até achar a palavra que exige que as <b>duas</b> condições sejam verdade.',
+        'Gire a <b>roda 3</b> até achar o sinal que quer dizer "maior <b>ou igual</b> a 18". Lembre: a Duda tem exatamente 18 e pode entrar!',
+        'Olhe a <b>planilha de teste</b> embaixo do cadeado: ela muda a cada giro. Quando só a Ana e a Duda estiverem com "Entra", toque em <b>Confirmar resposta</b>.'],
       molde:'={0}({1}(B{r}{2}18;C{r}="Pago");"Entra";"Barrado")', r0:2,
-      rodas:[{ops:['SE','SOMA','PROCV','CONT.SE'], c:0},{ops:['E','OU','NÃO','MÉDIA'], c:0},{ops:['>=','<','=','<>'], c:0}],
+      rodas:[{ops:['SE','SOMA','PROCV','CONT.SE'], c:0, nome:'função'},{ops:['E','OU','NÃO','MÉDIA'], c:0, nome:'juntar'},{ops:['>=','<','=','<>'], c:0, nome:'sinal'}],
       grid:{A1:'Cliente',B1:'Idade',C1:'Pagamento',D1:'Entrada',A2:'Ana',B2:20,C2:'Pago',A3:'Beto',B3:16,C3:'Pago',A4:'Caio',B4:25,C4:'Pendente',A5:'Duda',B5:18,C5:'Pago'},
       cols:4, rows:5, widths:[66,56,90,110], colRes:'D', linhas:[2,3,4,5],
-      dica:'Releia "1. O SE" e "2. E e OU": qual função decide entre duas respostas, e qual exige que as duas condições sejam verdade? E qual comparação inclui os 18 anos? Use a planilha de teste para conferir quem entra.' },
+      dica:'Siga os passos de cima, uma roda de cada vez, e confira na planilha de teste quem está entrando. Se precisar, releia "1. O SE" e "2. E e OU" na explicação.' },
     { id:'i5', tipo:'formula', enun:'Escreva na célula <b>C2</b> uma fórmula com <b>SE</b> que mostre <b>"Aprovado"</b> se a nota em B2 for <b>maior ou igual a 7</b>, e <b>"Reprovado"</b> se não for.',
       grid:{A1:'Aluno',B1:'Nota',C1:'Situação',A2:'Téo',B2:8}, cols:3, rows:3, widths:[70,60,140], alvo:'C2', func:'SE', resp:'Aprovado',
       testes:[{set:{B2:5}, resp:'Reprovado'},{set:{B2:7}, resp:'Aprovado'}],
@@ -1174,12 +1182,19 @@ info2: { nome:'Informática 2', cor:'#0b6a6a', soft:'#e2f0ef', ic:'2', desc:'Exc
    <li>Para saber <b>quantos dias</b> há entre duas datas: data final <b>menos</b> data inicial (<code>=C2-B2</code>), ou <code>=DIAS(final;inicial)</code>.</li></ul>
    <div data-demo="lab" data-lab="datas" data-lbl="Laboratório: datas"></div>`,
    q: [
-    { id:'i8', tipo:'cadeado', enun:'Abra o cadeado do PROCV! O ID do jogador está em <b>G2</b>. Monte a fórmula que traz a <b>Plataforma</b> desse jogador.',
+    { id:'i8', tipo:'cadeado', enun:'Abra o cadeado do PROCV! Ele só abre quando a fórmula estiver certa.',
+      cena:'🎮 <b>A situação:</b> o número do jogador (ID) está na célula <b>G2</b>. Queremos que o PROCV procure esse ID na tabela e mostre a <b>Plataforma</b> em que ele joga.<br>✅ <b>Resposta esperada:</b> o ID 8060 é do Junior, que joga no <b>Switch</b>.',
+      passos:['O PROCV tem 4 partes, uma em cada roda: <b>o que procurar ; onde procurar ; qual coluna trazer ; 0</b>.',
+        'Gire a <b>roda 1</b> até achar a célula onde está o ID que queremos procurar.',
+        'Gire a <b>roda 2</b> até achar a tabela inteira, começando pela coluna do <b>ID</b> (coluna A) e indo até a última coluna.',
+        'Gire a <b>roda 3</b> até achar o número da coluna da Plataforma. Conte as colunas da tabela: ID é 1, Jogador é 2…',
+        'Gire a <b>roda 4</b> até o <b>0</b>, que quer dizer "procure o valor exato".',
+        'Olhe a célula <b>H2</b> da planilha de teste: quando aparecer <b>Switch</b> com todas as rodas certas, toque em <b>Confirmar resposta</b>.'],
       molde:'=PROCV({0};{1};{2};{3})', r0:2,
-      rodas:[{ops:['G2','B2','H2','"Switch"'], c:0},{ops:['A2:E8','B2:E8','G2:H2','A1:A8'], c:0},{ops:['1','2','3','5'], c:2},{ops:['0','1'], c:0}],
+      rodas:[{ops:['G2','B2','H2','"Switch"'], c:0, nome:'o que'},{ops:['A2:E8','B2:E8','G2:H2','A1:A8'], c:0, nome:'onde'},{ops:['1','2','3','5'], c:2, nome:'coluna'},{ops:['0','1'], c:0, nome:'exato'}],
       grid:{A1:'ID',B1:'Jogador',C1:'Plataforma',D1:'Horas',E1:'Conquistas',A2:1005,B2:'João',C2:'Xbox',D2:10,E2:20,A3:2050,B3:'Carlos',C3:'Switch',D3:15,E3:30,A4:3890,B4:'Mendes',C4:'Playstation',D4:30,E4:90,A5:6891,B5:'Pedro',C5:'PC',D5:60,E5:120,A6:8060,B6:'Junior',C6:'Switch',D6:25,E6:50,A7:1111,B7:'Jairo',C7:'Playstation',D7:15,E7:10,A8:1201,B8:'Antônio',C8:'PC',D8:100,E8:112,G1:'ID buscado',G2:8060,H1:'Plataforma'},
       cols:8, rows:8, widths:[50,66,88,50,82,10,82,90], colRes:'H',
-      dica:'Releia as 4 partes em "1. PROCV": o que procurar, onde procurar (começando pela coluna do ID), de qual coluna vem a resposta e como pedir o valor exato. Conte as colunas da tabela a partir do ID.' },
+      dica:'Siga os passos de cima, uma roda de cada vez. Na roda 3, conte as colunas da tabela começando pelo ID (ID = 1). Se precisar, releia "1. PROCV" na explicação.' },
     { id:'i9', tipo:'mc', enun:'O recibo de uma loja precisa mostrar a <b>data e a hora</b> exatas em que foi impresso. Qual fórmula usar?', ops:['=AGORA()','=HOJE()','=DATA(2026;12;9)','=ANO(B2)'], c:0,
       dica:'Em "2. Datas e horas", compare HOJE e AGORA: uma delas traz também a hora. No laboratório de datas, toque nas duas.' },
     { id:'i10', tipo:'formula', enun:'Escreva na célula <b>D2</b> uma fórmula que calcule <b>quantos dias</b> há entre o início do curso (B2) e o fim (C2).',
@@ -1488,7 +1503,8 @@ const WIDGETS = {
     const pos = q.rodas.map(r => { let k; do { k = Math.floor(Math.random() * r.ops.length); } while(k === r.c && r.ops.length > 1); return k; });
     const partes = q.molde.split(/(\{\d\})/);
     el.innerHTML = `${q.cena ? `<div class="box" style="margin-top:0">${q.cena}</div>` : ''}
-      <div class="lockw"><div class="shackle"></div><div class="lockbody"><div class="fline">${partes.map(p => { const m = p.match(/^\{(\d)\}$/); return m ? `<span class="wheel" data-w="${m[1]}"><button type="button" data-d="-1" aria-label="Girar para cima">▲</button><span class="win2"><span>${esc(q.rodas[+m[1]].ops[pos[+m[1]]])}</span></span><button type="button" data-d="1" aria-label="Girar para baixo">▼</button></span>` : `<span>${esc(p.replace(/\{r\}/g, q.r0 || 2))}</span>`; }).join('')}</div>
+      ${q.passos ? `<div class="passos"><b>Como fazer:</b><ol>${q.passos.map(t => `<li>${t}</li>`).join('')}</ol></div>` : ''}
+      <div class="lockw"><div class="shackle"></div><div class="lockbody"><div class="fline">${partes.map(p => { const m = p.match(/^\{(\d)\}$/); return m ? `<span class="wheel" data-w="${m[1]}"><span class="wl">Roda ${+m[1]+1}${q.rodas[+m[1]].nome ? `<br>${q.rodas[+m[1]].nome}` : ''}</span><button type="button" data-d="-1" aria-label="Girar para cima">▲</button><span class="win2"><span>${esc(q.rodas[+m[1]].ops[pos[+m[1]]])}</span></span><button type="button" data-d="1" aria-label="Girar para baixo">▼</button></span>` : `<span>${esc(p.replace(/\{r\}/g, q.r0 || 2))}</span>`; }).join('')}</div>
       <div class="lockhint">Gire as rodas ▲▼ até formar a fórmula certa</div></div></div>
       ${q.grid ? `<p class="small mute" style="margin:6px 0">Planilha de teste: a coluna <b>${q.colRes}</b> usa a combinação que está no cadeado agora.</p><div style="max-width:560px">${excelWin(q.grid, {cols:q.cols, rows:q.rows, widths:q.widths})}</div>` : ''}`;
     const lockw = $('.lockw', el);
