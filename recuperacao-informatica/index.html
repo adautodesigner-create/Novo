@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recuperação · Informática Básica 2026.2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: professor paciente ao lado do aluno: explica, mostra, deixa testar, depois pergunta.
+   IDEA: as próprias janelas do Office, simplificadas, dentro de cartões de estudo.
+   COLOUR: papel claro; cada prova com a cor do seu programa (Word azul, Excel verde, PowerPoint laranja).
+   TYPE: Lexend, feita para leitura fácil.
+   LAYOUT: uma coluna calma, uma etapa por vez, barra de progresso fixa no topo. */
+:root{--bg:#f5f3ee;--card:#fff;--ink:#1f2328;--mute:#5d6470;--line:#dcd8cf;--ok:#1e7d3a;--bad:#b3261e;--info:#1d5fa8;
+--word:#2b579a;--excel:#217346;--ppt:#c43e1c;--c:#2b579a;--soft:#e8eef8}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;text-wrap:balance;font-weight:700}
+h1{font-size:clamp(28px,6vw,40px)}h2{font-size:clamp(22px,4.5vw,28px)}h3{font-size:19px;margin-top:1.4em}
+p{margin:.5em 0}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:860px;margin:0 auto;padding:16px max(4vw,14px) 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3.5vw,28px);margin:16px 0}
+.btn{min-height:48px;padding:10px 20px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--c)}
+.btn.pri{background:var(--c);border-color:var(--c);color:#fff;font-weight:700}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.hide{display:none!important}
+.mute{color:var(--mute)}.small{font-size:14px}
+.tag{display:inline-block;font-size:13px;font-weight:500;padding:3px 12px;border-radius:99px;background:var(--soft);color:var(--c);margin-bottom:10px}
+.box{border-left:5px solid var(--c);background:var(--soft);padding:12px 16px;border-radius:8px;margin:14px 0}
+.box.tip{border-color:#c98a00;background:#fff6dc}
+.kbd{display:inline-block;border:1px solid #bbb;border-bottom-width:3px;border-radius:6px;padding:0 7px;font-size:.9em;background:#fafafa;white-space:nowrap}
+code{background:#eef1f5;padding:1px 6px;border-radius:5px;font-size:.92em;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* topo */
+.top{position:sticky;top:0;z-index:20;background:#fffffff0;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .in{max-width:860px;margin:0 auto;padding:8px max(4vw,14px);display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center;font-size:14px}
+.top .nm{font-weight:700}.top .sp{flex:1}
+.bar{height:6px;background:#ece8df}.bar i{display:block;height:100%;width:0;background:var(--c);transition:width .4s}
+
+/* início */
+.field{display:flex;flex-direction:column;gap:6px;margin:16px 0}
+.field label,.field legend{font-weight:700}
+.field input[type=text],.field select{min-height:48px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:17px}
+fieldset{border:0;padding:0;margin:16px 0}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+.choice{position:relative;border:2px solid var(--line);border-radius:12px;padding:14px 12px;cursor:pointer;background:#fff;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice .ic{width:40px;height:40px;border-radius:9px;color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px}
+.choice b{font-size:17px}.choice span{font-size:13px;color:var(--mute)}
+.choice:has(input:checked){border-color:var(--cc);box-shadow:0 0 0 2px var(--cc) inset;background:color-mix(in srgb,var(--cc) 7%,#fff)}
+.choice:has(input:focus-visible){outline:3px solid var(--cc);outline-offset:2px}
+@media(max-width:560px){.choices{grid-template-columns:1fr}.choice{flex-direction:row;align-items:center;gap:12px}}
+.err{color:var(--bad);min-height:1.5em;margin:8px 0 0}
+
+/* etapas */
+.steps{display:flex;gap:6px;margin:4px 0 12px;flex-wrap:wrap}
+.steps span{font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute);background:#fff}
+.steps span.on{border-color:var(--c);color:var(--c);font-weight:700}
+.steps span.ok{background:var(--c);border-color:var(--c);color:#fff}
+.rev h3{color:var(--c)}
+.rev ul{padding-left:1.2em}.rev li{margin:4px 0}
+.demo{margin:14px 0;border:1px dashed var(--c);border-radius:12px;padding:12px;background:#fcfcfa}
+.demo>.lbl{font-size:13px;font-weight:700;color:var(--c);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
+.say{margin-top:10px;padding:10px 14px;border-radius:8px;background:#eef3fb;min-height:2.6em;font-size:15px}
+.say b{color:var(--c)}
+
+/* questão */
+.qtxt{font-size:19px;font-weight:500;margin:0 0 14px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;min-height:52px;padding:12px 16px;border-radius:10px;border:2px solid var(--line);background:#fff;cursor:pointer;display:flex;gap:12px;align-items:center}
+.opt .l{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px}
+.opt.sel{border-color:var(--c);background:var(--soft)}.opt.sel .l{background:var(--c);border-color:var(--c);color:#fff}
+.opt[disabled]{cursor:default}
+.fb{margin-top:14px;padding:12px 16px;border-radius:10px;border-left:5px solid var(--bad);background:#fbeceb}
+.fb.ok{border-color:var(--ok);background:#e9f5ec}
+.fb.neu{border-color:var(--mute);background:#f0efea}
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px}
+.match .col{display:grid;gap:10px;align-content:start}
+.mi{min-height:52px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:#fff;cursor:pointer;text-align:left;position:relative;font-size:15px;line-height:1.35}
+.mi.pick{border-color:var(--c);box-shadow:0 0 0 2px var(--c) inset}
+.mi[data-p]{padding-left:38px}
+.mi[data-p]::before{content:attr(data-n);position:absolute;left:8px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;background:var(--pc);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.mi[data-p]{border-color:var(--pc)}
+.ord{display:grid;gap:8px}
+.oi{min-height:50px;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:#fff;cursor:pointer;text-align:left;display:flex;gap:12px;align-items:center}
+.oi .n{flex:none;width:30px;height:30px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font-weight:700;font-size:14px}
+.oi.on{border-color:var(--c)}.oi.on .n{background:var(--c);border:0;color:#fff}
+.numin{width:180px;min-height:50px;padding:8px 14px;border-radius:10px;border:2px solid var(--line);font-size:20px}
+.pick-hint{font-size:14px;color:var(--mute);margin:8px 0 0}
+[data-k].chosen{outline:3px solid #e8a400!important;outline-offset:1px;background-color:#fff3c4!important;color:#1f2328!important}
+.ui-q [data-k]{cursor:pointer}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;background:#1f232880;display:flex;align-items:flex-start;justify-content:center;padding:3vh 10px;overflow:auto}
+.mbox{background:var(--bg);border-radius:14px;max-width:860px;width:100%;padding:16px max(3vw,14px) 30px;position:relative}
+.mbox .x{position:sticky;top:0;float:right;z-index:3}
+
+/* ===== janelas simuladas ===== */
+.win{border:1px solid #c8c8c8;border-radius:8px;overflow:hidden;background:#fff;font-family:"Segoe UI",Lexend,system-ui,sans-serif;font-size:13px;line-height:1.3;user-select:none;-webkit-user-select:none;color:#222}
+.wt{color:#fff;padding:6px 10px;font-size:12px;display:flex;justify-content:space-between}
+.tabs{display:flex;gap:2px;padding:4px 6px 0;overflow-x:auto;scrollbar-width:none}
+.tabs span{flex:none;padding:5px 9px;border-radius:5px 5px 0 0;white-space:nowrap;cursor:pointer}
+.tabs span.on{background:#fff;font-weight:600}
+.rib{background:#fff;border-bottom:1px solid #ddd;padding:6px;display:flex;gap:6px;overflow-x:auto;min-height:74px;align-items:stretch}
+.grp{display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid #e3e3e3;padding:0 6px;flex:none}
+.grp .gb{display:flex;gap:3px;flex-wrap:nowrap;align-items:center}
+.grp .gl{font-size:11px;color:#777;text-align:center;margin-top:3px}
+.rb{min-width:28px;height:28px;border:1px solid transparent;border-radius:4px;background:none;display:inline-grid;place-items:center;cursor:pointer;padding:0 4px;font-size:13px}
+.rb:hover{background:#eef2f8;border-color:#c9d6ea}
+.rb.big{flex-direction:column;height:auto;padding:3px 6px;display:flex;align-items:center;gap:2px;font-size:11.5px}
+.rb.big .bi{font-size:20px;line-height:1}
+.rb.act{background:#dde6f3;border-color:#a9bfde}
+.fsel{height:26px;border:1px solid #c8c8c8;border-radius:3px;padding:0 6px;background:#fff;font-size:12px;display:inline-flex;align-items:center}
+.wdoc{background:#e9e9e9;padding:14px;min-height:150px}
+.page{background:#fff;max-width:520px;margin:0 auto;padding:18px 22px;min-height:120px;box-shadow:0 1px 3px #0002;font-family:Calibri,Carlito,"Segoe UI",sans-serif;font-size:14px;line-height:1.5;user-select:text}
+.wst{display:flex;justify-content:space-between;padding:4px 10px;font-size:11.5px;color:#fff}
+.w-word .wt,.w-word .wst{background:#2b579a}.w-word .tabs{background:#2b579a;color:#fff}.w-word .tabs span.on{color:#2b579a}
+.w-excel .wt,.w-excel .wst{background:#217346}.w-excel .tabs{background:#217346;color:#fff}.w-excel .tabs span.on{color:#217346}
+.w-ppt .wt,.w-ppt .wst{background:#b7472a}.w-ppt .tabs{background:#b7472a;color:#fff}.w-ppt .tabs span.on{color:#b7472a}
+.w-ppt .rb:hover{background:#fbeee9;border-color:#ebc3b6}
+.w-excel .rb:hover{background:#e9f4ee;border-color:#b9dcc7}
+/* Excel */
+.fx{display:flex;gap:6px;padding:5px 6px;border-bottom:1px solid #ddd;align-items:center;background:#fff}
+.nbox{width:64px;flex:none;height:26px;border:1px solid #c8c8c8;display:flex;align-items:center;padding:0 6px;font-size:12.5px}
+.fxl{color:#777;font-style:italic;flex:none}
+.fxin{flex:1;height:26px;border:1px solid #c8c8c8;padding:0 6px;font-size:13px;font-family:inherit;user-select:text;-webkit-user-select:text}
+.gridw{overflow-x:auto}
+table.g{border-collapse:collapse;font-size:13px;table-layout:fixed}
+table.g th{background:#f0f0f0;color:#555;font-weight:400;border:1px solid #d4d4d4;height:24px;text-align:center}
+table.g th.c{width:84px}table.g th.r{width:34px}
+table.g td{border:1px solid #e1e1e1;height:26px;padding:0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:cell}
+table.g td.n{text-align:right}
+table.g td.sel{outline:2px solid #217346;outline-offset:-2px}
+table.g th.hl{background:#d3e9dc;color:#155c35;font-weight:700}
+table.g td.hi{background:#fff2b3}
+table.g td.hs{background:#c9ecd6}
+table.g td.h{font-weight:700;background:#f7faf8}
+/* PowerPoint */
+.pbody{display:grid;grid-template-columns:96px minmax(0,1fr);background:#e6e6e6;min-height:200px}
+.thumbs{padding:8px 6px;display:flex;flex-direction:column;gap:8px;border-right:1px solid #ccc;background:#efefef;max-height:300px;overflow:auto}
+.th{display:flex;gap:4px;align-items:flex-start;font-size:11px;color:#555;cursor:pointer}
+.th .mini{flex:1;aspect-ratio:16/9;border:1px solid #bbb;background:#fff;font-size:5px;overflow:hidden;padding:3px}
+.th.on .mini{border:2px solid #b7472a}
+.stage{padding:14px;display:grid;place-items:center}
+.slide{width:100%;max-width:440px;aspect-ratio:16/9;background:#fff;box-shadow:0 1px 4px #0003;position:relative;overflow:hidden;padding:6% 7%;display:flex;flex-direction:column;justify-content:center;gap:6%;font-family:"Segoe UI",sans-serif;transition:background .3s,color .3s}
+.slide .t1{font-size:clamp(15px,3.8vw,24px);font-weight:700;line-height:1.15}
+.slide .t2{font-size:clamp(11px,2.4vw,14px)}
+.slide ul{margin:0;padding-left:1.2em;font-size:clamp(10px,2.3vw,14px)}
+.slide .ph{border:1.5px dashed #999;padding:4% 5%;color:#777;font-size:clamp(10px,2.4vw,14px)}
+.mslide{aspect-ratio:16/9;border:1px solid #bbb;padding:5% 6%;display:flex;flex-direction:column;justify-content:center;gap:5%;overflow:hidden;font-family:"Segoe UI",sans-serif;width:100%}
+.lay{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}
+.lay button{font-size:12px;padding:5px 8px;border:1px solid #ccc;background:#fff;border-radius:5px;cursor:pointer}
+/* animações de demonstração */
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes pushin{from{transform:translateY(100%)}to{transform:none}}
+@keyframes wipein{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes flyin{from{transform:translateX(-120%);opacity:0}to{transform:none;opacity:1}}
+@keyframes zoomin{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
+@keyframes appear{0%,99%{opacity:0}100%{opacity:1}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.15)}100%{transform:none;opacity:1}}
+.showov{position:fixed;inset:0;z-index:60;background:#000;display:grid;place-items:center;cursor:pointer}
+.showov .slide{max-width:min(96vw,calc(92vh*16/9));width:96vw;box-shadow:none;font-size:2vw}
+.showov .slide .t1{font-size:min(5vw,8vh)}.showov .slide ul{font-size:min(2.8vw,4.6vh)}.showov .slide .t2{font-size:min(2.8vw,4.6vh)}
+.showov .hint{position:fixed;bottom:10px;left:0;right:0;text-align:center;color:#aaa;font-size:14px}
+.meter{height:12px;border-radius:99px;background:#eee;overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;background:linear-gradient(90deg,#d9534f,#e8a400,#1e7d3a);transition:width .4s}
+.key{min-height:44px;padding:6px 12px;border-radius:8px;border:1px solid #bbb;border-bottom-width:3px;background:#fafafa;cursor:pointer;font-size:14px}
+.typed{font-family:Calibri,Carlito,"Segoe UI",sans-serif;font-size:22px;background:#fff;border:1px solid #ccc;border-radius:8px;padding:12px 16px;min-height:64px;white-space:pre-wrap;word-break:break-word}
+.typed .cur{display:inline-block;width:2px;height:1.1em;background:#111;vertical-align:-.15em;animation:blink 1s steps(1) infinite;margin:0 -1px}
+@keyframes blink{50%{opacity:0}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{padding:6px 10px;border-radius:99px;border:1px solid var(--c);background:#fff;color:var(--c);cursor:pointer;font-size:14px;font-family:Consolas,monospace}
+.res{display:grid;gap:10px;margin:14px 0}
+.res .r{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:10px;background:#fff;border:1px solid var(--line);border-left:6px solid var(--rc)}
+.res .r b{font-size:24px}
+.status{padding:12px 16px;border-radius:10px;margin:10px 0;font-weight:500}
+.status.ok{background:#e9f5ec;color:#145c2b}.status.wait{background:#f0efea}.status.bad{background:#fbeceb;color:#8c1d18}
+.foot{text-align:center;margin-top:30px}
+.foot button{background:none;border:0;color:var(--mute);font-size:13px;text-decoration:underline;cursor:pointer;min-height:40px}
+</style>
+</head>
+<body>
+<header class="top hide" id="top"><div class="in"><span class="nm" id="tNome"></span><span id="tProva"></span><span class="sp"></span><span id="tCont" class="mute"></span></div><div class="bar"><i id="tBar"></i></div></header>
+<main class="wrap" id="app"></main>
+<div class="modal hide" id="modal" role="dialog" aria-modal="true" aria-label="Revisão"><div class="mbox"><button class="btn x" id="mClose">Fechar ✕</button><div id="mBody"></div></div></div>
+
+<script>
+/* ============ CONFIGURAÇÃO ============ */
+const CFG = {
+  url: 'https://kcnpckeesbimweztlrgc.supabase.co',
+  key: 'sb_publishable_3rSWXm564FKdKc57jaQ1Dw_QeJK_0lM',
+  senha: 'naec2026',
+  store: 'recup-informatica-2026-2'
+};
+const TURMAS = ['Terça 08h às 10h','Terça 10h às 12h','Quarta 08h às 10h','Quinta 08h às 10h','Quinta 10h às 12h','Sexta 08h às 10h','Sexta 10h às 12h','Outro horário'];
+
+/* ============ utilitários ============ */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const fmtN = n => typeof n === 'number' ? n.toLocaleString('pt-BR',{maximumFractionDigits:2}) : n;
+const LET = 'ABCDEFGH';
+
+/* ============ JANELAS SIMULADAS ============ */
+const ICO = {
+  al:'<svg width="16" height="14" viewBox="0 0 16 14"><path d="M1 2h14M1 5.5h9M1 9h14M1 12.5h9" stroke="#333" stroke-width="1.6"/></svg>',
+  ac:'<svg width="16" height="14" viewBox="0 0 16 14"><path d="M1 2h14M3.5 5.5h9M1 9h14M3.5 12.5h9" stroke="#333" stroke-width="1.6"/></svg>',
+  ar:'<svg width="16" height="14" viewBox="0 0 16 14"><path d="M1 2h14M6 5.5h9M1 9h14M6 12.5h9" stroke="#333" stroke-width="1.6"/></svg>',
+  aj:'<svg width="16" height="14" viewBox="0 0 16 14"><path d="M1 2h14M1 5.5h14M1 9h14M1 12.5h14" stroke="#333" stroke-width="1.6"/></svg>',
+  esp:'<svg width="16" height="14" viewBox="0 0 16 14"><path d="M7 2h8M7 7h8M7 12h8" stroke="#333" stroke-width="1.6"/><path d="M3 1v12M1 3l2-2 2 2M1 11l2 2 2-2" stroke="#2b579a" stroke-width="1.3" fill="none"/></svg>'
+};
+function wordRibbon(tab){
+  if(tab === 'inserir') return `
+    <div class="grp" data-k="grp-ilus"><div class="gb">
+      <button class="rb big" data-k="img"><span class="bi">🖼️</span>Imagens</button>
+      <button class="rb big" data-k="formas"><span class="bi">🔷</span>Formas</button>
+      <button class="rb big" data-k="icones"><span class="bi">⭐</span>Ícones</button>
+    </div><div class="gl">Ilustrações</div></div>
+    <div class="grp" data-k="grp-tab"><div class="gb"><button class="rb big" data-k="tabela"><span class="bi">▦</span>Tabela</button></div><div class="gl">Tabelas</div></div>
+    <div class="grp" data-k="grp-txt"><div class="gb"><button class="rb big" data-k="caixa"><span class="bi">🅰️</span>Caixa de Texto</button></div><div class="gl">Texto</div></div>`;
+  if(tab === 'layout') return `
+    <div class="grp" data-k="grp-cfg"><div class="gb">
+      <button class="rb big" data-k="margens"><span class="bi">📄</span>Margens</button>
+      <button class="rb big" data-k="orient"><span class="bi">🔄</span>Orientação</button>
+      <button class="rb big" data-k="tamanho"><span class="bi">📏</span>Tamanho</button>
+    </div><div class="gl">Configurar Página</div></div>`;
+  if(tab === 'exibir') return `
+    <div class="grp" data-k="grp-zoom"><div class="gb"><button class="rb big" data-k="zoom"><span class="bi">🔍</span>Zoom</button><button class="rb big" data-k="regua"><span class="bi">📐</span>Régua</button></div><div class="gl">Zoom e Mostrar</div></div>`;
+  return `
+    <div class="grp" data-k="grp-fonte"><div class="gb">
+      <span class="fsel" data-k="fonte" style="width:92px">Calibri ▾</span><span class="fsel" data-k="tam">11 ▾</span>
+      <button class="rb" data-k="b" title="Negrito"><b>N</b></button>
+      <button class="rb" data-k="i" title="Itálico"><i style="font-family:Georgia,serif">I</i></button>
+      <button class="rb" data-k="u" title="Sublinhado"><u>S</u></button>
+      <button class="rb" data-k="cor" title="Cor da Fonte"><span style="border-bottom:4px solid #d00;line-height:1;font-weight:700">A</span></button>
+    </div><div class="gl">Fonte</div></div>
+    <div class="grp" data-k="grp-par"><div class="gb">
+      <button class="rb" data-k="al" title="Alinhar à Esquerda">${ICO.al}</button>
+      <button class="rb" data-k="ac" title="Centralizar">${ICO.ac}</button>
+      <button class="rb" data-k="ar" title="Alinhar à Direita">${ICO.ar}</button>
+      <button class="rb" data-k="aj" title="Justificar">${ICO.aj}</button>
+      <button class="rb" data-k="esp" title="Espaçamento entre Linhas">${ICO.esp}</button>
+    </div><div class="gl">Parágrafo</div></div>`;
+}
+function wordWin({tab='inicio', doc='', titulo='Documento1'} = {}){
+  const tabs = [['arquivo','Arquivo'],['inicio','Página Inicial'],['inserir','Inserir'],['layout','Layout'],['exibir','Exibir']];
+  return `<div class="win w-word">
+    <div class="wt" data-k="titulo"><span>${titulo} - Word</span><span>— ☐ ✕</span></div>
+    <div data-k="ribbon">
+      <div class="tabs">${tabs.map(([k,n]) => `<span data-k="tab-${k}" class="${k===tab?'on':''}">${n}</span>`).join('')}</div>
+      <div class="rib">${wordRibbon(tab)}</div>
+    </div>
+    <div class="wdoc" data-k="doc"><div class="page">${doc}</div></div>
+    <div class="wst" data-k="status"><span>Página 1 de 1 · Português (Brasil)</span><span>− ━━●━━ + 100%</span></div>
+  </div>`;
+}
+function excelWin(cells, {cols=4, rows=6, nome='Pasta1', fx=false, widths} = {}){
+  let h = `<div class="win w-excel">
+    <div class="wt" data-k="titulo"><span>${nome} - Excel</span><span>— ☐ ✕</span></div>
+    <div data-k="ribbon"><div class="tabs">${['Arquivo','Página Inicial','Inserir','Fórmulas','Dados'].map((n,i)=>`<span class="${i===1?'on':''}" data-k="tab-${i}">${n}</span>`).join('')}</div></div>
+    <div class="fx"><div class="nbox" data-k="namebox">A1</div><span class="fxl">fx</span><input class="fxin" data-k="fxbar" ${fx?'':'readonly'} aria-label="Barra de fórmulas"></div>
+    <div class="gridw"><table class="g"><thead><tr><th class="r"></th>`;
+  for(let c=0;c<cols;c++) h += `<th class="c" data-k="col-${LET[c]}" style="${widths&&widths[c]?'width:'+widths[c]+'px':''}">${LET[c]}</th>`;
+  h += `</tr></thead><tbody>`;
+  for(let r=1;r<=rows;r++){
+    h += `<tr><th class="r" data-k="row-${r}">${r}</th>`;
+    for(let c=0;c<cols;c++){ const ref = LET[c]+r; h += `<td data-k="cell-${ref}" data-ref="${ref}"></td>`; }
+    h += `</tr>`;
+  }
+  h += `</tbody></table></div><div class="wst" data-k="status"><span>Pronto</span><span>Planilha1</span></div></div>`;
+  return h;
+}
+/* preenche a grade do Excel com valores (calcula fórmulas) */
+function fillGrid(root, cells, {bold=[]} = {}){
+  $$('td[data-ref]', root).forEach(td => {
+    const ref = td.dataset.ref, raw = cells[ref];
+    const v = calcCell(cells, ref);
+    td.textContent = raw === undefined ? '' : fmtN(v);
+    td.classList.toggle('n', typeof v === 'number');
+    td.classList.toggle('h', bold.includes(ref) || (/^[A-Z]1$/.test(ref) && raw !== undefined && typeof raw === 'string' && !raw.startsWith('=')));
+  });
+}
+const THEMES = {
+  branco:{bg:'#ffffff',fg:'#222',ac:'#b7472a',nome:'Office'},
+  oceano:{bg:'linear-gradient(135deg,#0f3b5f,#1d6fa3)',fg:'#fff',ac:'#ffd166',nome:'Oceano'},
+  folha:{bg:'#f1f7ec',fg:'#1f3d1a',ac:'#3f8f2f',nome:'Folha'},
+  noite:{bg:'#1e1e2a',fg:'#f2f2f2',ac:'#ff8a5b',nome:'Noite'}
+};
+function slideHTML(s, th = THEMES.branco){
+  const st = `background:${th.bg};color:${th.fg}`;
+  if(s.lay === 'titulo') return `<div class="slide" style="${st};text-align:center"><div class="t1" style="color:${th.ac==='#b7472a'?th.fg:th.ac}">${s.t||'<span class="ph">Clique para adicionar um título</span>'}</div><div class="t2">${s.s||'<span class="ph">Clique para adicionar um subtítulo</span>'}</div></div>`;
+  if(s.lay === 'branco') return `<div class="slide" style="${st}"></div>`;
+  return `<div class="slide" style="${st};justify-content:flex-start"><div class="t1" style="color:${th.ac==='#b7472a'?th.fg:th.ac}">${s.t||'<span class="ph">Clique para adicionar um título</span>'}</div>${s.items?`<ul>${s.items.map(i=>`<li>${i}</li>`).join('')}</ul>`:'<div class="ph">• Clique para adicionar texto</div>'}</div>`;
+}
+function pptRibbon(tab){
+  if(tab==='design') return `<div class="grp" data-k="grp-temas"><div class="gb">${Object.entries(THEMES).map(([k,t])=>`<button class="rb big" data-th="${k}" data-k="tema"><span class="bi" style="display:block;width:44px;height:26px;border:1px solid #bbb;background:${t.bg};border-radius:2px"><span style="display:block;margin:6px auto 0;width:60%;height:4px;background:${t.ac}"></span></span>${t.nome}</button>`).join('')}</div><div class="gl">Temas</div></div>`;
+  if(tab==='trans') return `<div class="grp" data-k="grp-trans"><div class="gb">${[['nenhuma','⛔','Nenhuma'],['fadein','🌫️','Esmaecer'],['pushin','⬆️','Empurrar'],['wipein','➡️','Revelar']].map(([k,i,n])=>`<button class="rb big" data-tr="${k}" data-k="tr"><span class="bi">${i}</span>${n}</button>`).join('')}</div><div class="gl">Transição para este Slide</div></div>`;
+  if(tab==='anim') return `<div class="grp" data-k="grp-anim"><div class="gb">${[['appear','✨','Surgir'],['flyin','🕊️','Voar para Dentro'],['zoomin','🔍','Zoom'],['pop','💥','Saltar']].map(([k,i,n])=>`<button class="rb big" data-an="${k}" data-k="an"><span class="bi">${i}</span>${n}</button>`).join('')}</div><div class="gl">Animação</div></div>`;
+  if(tab==='apres') return `<div class="grp" data-k="grp-apres"><div class="gb"><button class="rb big" data-k="docomeco"><span class="bi">▶️</span>Do Começo</button><button class="rb big" data-k="doatual"><span class="bi">⏯️</span>Do Slide Atual</button></div><div class="gl">Iniciar Apresentação</div></div>`;
+  if(tab==='inserir') return `<div class="grp" data-k="grp-ins"><div class="gb"><button class="rb big" data-k="pimg"><span class="bi">🖼️</span>Imagens</button><button class="rb big" data-k="pformas"><span class="bi">🔷</span>Formas</button><button class="rb big" data-k="pcaixa"><span class="bi">🅰️</span>Caixa de Texto</button></div><div class="gl">Inserir</div></div>`;
+  return `<div class="grp" data-k="grp-slides"><div class="gb"><button class="rb big" data-k="novoslide"><span class="bi">➕</span>Novo Slide</button><button class="rb big" data-k="layout"><span class="bi">▤</span>Layout</button></div><div class="gl">Slides</div></div>
+  <div class="grp" data-k="grp-pfonte"><div class="gb"><span class="fsel" data-k="pfonte" style="width:80px">Calibri ▾</span><span class="fsel" data-k="ptam">28 ▾</span><button class="rb" data-k="pb"><b>N</b></button><button class="rb" data-k="pi"><i>I</i></button></div><div class="gl">Fonte</div></div>`;
+}
+function pptWin({tab='inicio', slides=[{lay:'titulo'}], cur=0, theme='branco', nome='Apresentação1'} = {}){
+  const tabs=[['arquivo','Arquivo'],['inicio','Página Inicial'],['inserir','Inserir'],['design','Design'],['trans','Transições'],['anim','Animações'],['apres','Apresentação de Slides']];
+  const th = THEMES[theme];
+  return `<div class="win w-ppt">
+    <div class="wt" data-k="titulo"><span>${nome} - PowerPoint</span><span>— ☐ ✕</span></div>
+    <div data-k="ribbon"><div class="tabs">${tabs.map(([k,n])=>`<span data-k="tab-${k}" data-tab="${k}" class="${k===tab?'on':''}">${n}</span>`).join('')}</div>
+    <div class="rib">${pptRibbon(tab)}</div></div>
+    <div class="pbody"><div class="thumbs" data-k="thumbs">${slides.map((s,i)=>`<div class="th ${i===cur?'on':''}" data-i="${i}"><span>${i+1}</span><div class="mini" style="background:${th.bg};color:${th.fg}">${s.t?`<b>${s.t}</b>`:''}</div></div>`).join('')}</div>
+    <div class="stage" data-k="slide">${slideHTML(slides[cur], th)}</div></div>
+    <div class="wst" data-k="status"><span>Slide ${cur+1} de ${slides.length}</span><span>▭ ⊞ ▶ 60%</span></div>
+  </div>`;
+}
+
+/* ============ MINI EXCEL: cálculo de fórmulas ============ */
+function expandRange(a, b){
+  const pa = a.match(/^([A-Z]+)(\d+)$/), pb = b.match(/^([A-Z]+)(\d+)$/);
+  const c1 = Math.min(LET.indexOf(pa[1]), LET.indexOf(pb[1])), c2 = Math.max(LET.indexOf(pa[1]), LET.indexOf(pb[1]));
+  const r1 = Math.min(+pa[2], +pb[2]), r2 = Math.max(+pa[2], +pb[2]);
+  const out = [];
+  for(let c=c1;c<=c2;c++) for(let r=r1;r<=r2;r++) out.push(LET[c]+r);
+  return out;
+}
+function evalFormula(src, get){
+  const s = src.trim().replace(/^=/, '');
+  const toks = []; let i = 0;
+  while(i < s.length){
+    const c = s[i];
+    if(/\s/.test(c)){ i++; continue; }
+    let m;
+    if((m = s.slice(i).match(/^\d+([,.]\d+)?/))){ toks.push({t:'num', v:parseFloat(m[0].replace(',', '.'))}); i += m[0].length; continue; }
+    if(c === '"'){ const j = s.indexOf('"', i+1); if(j < 0) throw '#VALOR!'; toks.push({t:'str', v:s.slice(i+1, j)}); i = j+1; continue; }
+    if((m = s.slice(i).match(/^[A-Za-zÀ-ú][A-Za-zÀ-ú0-9.]*/))){
+      const w = m[0].toUpperCase();
+      toks.push(/^[A-H]\d{1,2}$/.test(w) ? {t:'ref', v:w} : {t:'name', v:w}); i += m[0].length; continue;
+    }
+    if('+-*/^%();:'.includes(c)){ toks.push({t:c}); i++; continue; }
+    throw '#NOME?';
+  }
+  let p = 0;
+  const peek = () => toks[p], eat = t => (toks[p] && toks[p].t === t) ? (p++, true) : false;
+  const num = v => { if(v === '' || v == null) return 0; if(typeof v === 'number') return v; const n = parseFloat(String(v).replace(',', '.')); if(isNaN(n)) throw '#VALOR!'; return n; };
+  function expr(){ let v = term(); while(peek() && (peek().t === '+' || peek().t === '-')){ const o = toks[p++].t, r = term(); v = o === '+' ? num(v)+num(r) : num(v)-num(r); } return v; }
+  function term(){ let v = pw(); while(peek() && (peek().t === '*' || peek().t === '/')){ const o = toks[p++].t, r = pw(); if(o === '/' && num(r) === 0) throw '#DIV/0!'; v = o === '*' ? num(v)*num(r) : num(v)/num(r); } return v; }
+  function pw(){ let v = un(); while(eat('^')) v = Math.pow(num(v), num(un())); return v; }
+  function un(){ if(eat('-')) return -num(un()); if(eat('+')) return num(un()); let v = prim(); while(eat('%')) v = num(v)/100; return v; }
+  function prim(){
+    const k = toks[p++]; if(!k) throw '#VALOR!';
+    if(k.t === 'num' || k.t === 'str') return k.v;
+    if(k.t === 'ref'){ if(peek() && peek().t === ':') throw '#VALOR!'; return get(k.v); }
+    if(k.t === '('){ const v = expr(); if(!eat(')')) throw '#VALOR!'; return v; }
+    if(k.t === 'name'){
+      if(!eat('(')) throw '#NOME?';
+      const args = [];
+      if(!eat(')')){ do { args.push(arg()); } while(eat(';')); if(!eat(')')) throw '#VALOR!'; }
+      return call(k.v, args);
+    }
+    throw '#VALOR!';
+  }
+  function arg(){
+    if(peek() && peek().t === 'ref' && toks[p+1] && toks[p+1].t === ':'){
+      const a = toks[p].v; p += 2; const b = toks[p++];
+      if(!b || b.t !== 'ref') throw '#VALOR!';
+      return {range: expandRange(a, b.v)};
+    }
+    return expr();
+  }
+  function nums(args){ const out = []; for(const a of args){ if(a && a.range) a.range.forEach(r => { const v = get(r); if(typeof v === 'number') out.push(v); }); else out.push(num(a)); } return out; }
+  function match(v, c){
+    c = String(c).trim(); const m = c.match(/^(>=|<=|<>|>|<|=)?(.*)$/); const op = m[1] || '=', rhs = m[2];
+    const nv = typeof v === 'number' ? v : parseFloat(String(v).replace(',', '.')), nr = parseFloat(rhs.replace(',', '.'));
+    const isN = rhs !== '' && !isNaN(nr) && !isNaN(nv);
+    const eq = isN ? nv === nr : String(v).trim().toLowerCase() === rhs.toLowerCase();
+    if(op === '=') return eq; if(op === '<>') return !eq;
+    if(!isN) return false;
+    return op === '>' ? nv > nr : op === '<' ? nv < nr : op === '>=' ? nv >= nr : nv <= nr;
+  }
+  function call(n, args){
+    const f = n.normalize('NFD').replace(/[̀-ͯ]/g, '');
+    if(f === 'SOMA') return nums(args).reduce((a, b) => a+b, 0);
+    if(f === 'MEDIA'){ const v = nums(args); if(!v.length) throw '#DIV/0!'; return v.reduce((a, b) => a+b, 0)/v.length; }
+    if(f === 'MAXIMO' || f === 'MAX'){ const v = nums(args); return v.length ? Math.max(...v) : 0; }
+    if(f === 'MINIMO' || f === 'MIN'){ const v = nums(args); return v.length ? Math.min(...v) : 0; }
+    if(f === 'CONT.SE'){ if(args.length !== 2 || !args[0].range) throw '#VALOR!'; return args[0].range.filter(r => match(get(r), args[1])).length; }
+    if(f === 'SOMASES'){
+      if(args.length < 3 || args.length % 2 === 0 || !args[0].range) throw '#VALOR!';
+      const sr = args[0].range; let tot = 0;
+      sr.forEach((r, i) => {
+        let ok = true;
+        for(let k=1;k<args.length;k+=2){ const cr = args[k].range; if(!cr || cr.length !== sr.length) throw '#VALOR!'; if(!match(get(cr[i]), args[k+1])) ok = false; }
+        if(ok){ const v = get(r); if(typeof v === 'number') tot += v; }
+      });
+      return tot;
+    }
+    throw '#NOME?';
+  }
+  const v = expr();
+  if(p < toks.length) throw '#VALOR!';
+  return typeof v === 'number' ? Math.round(v*1e9)/1e9 : v;
+}
+function calcCell(cells, ref, depth = 0){
+  const raw = cells[ref];
+  if(raw === undefined || raw === '') return '';
+  if(typeof raw === 'number') return raw;
+  if(String(raw).startsWith('=')){
+    if(depth > 20) return '#REF!';
+    try { return evalFormula(raw, r => calcCell(cells, r, depth+1)); } catch(e){ return typeof e === 'string' ? e : '#VALOR!'; }
+  }
+  return raw;
+}
+
+/* ============ DEMONSTRAÇÕES INTERATIVAS (revisão) ============ */
+const DEMOS = {};
+const INFO_WORD = {
+  titulo:'<b>Barra de título</b>: mostra o nome do arquivo. "Documento1" é o nome que o Word dá antes de você salvar.',
+  ribbon:'<b>Faixa de Opções</b>: a faixa de cima com as guias (Página Inicial, Inserir…) e os botões de cada guia.',
+  'tab-arquivo':'<b>Guia Arquivo</b> (dentro da Faixa de Opções): Novo, Abrir, Salvar, Salvar como, Imprimir.',
+  'tab-inicio':'<b>Guia Página Inicial</b> (dentro da Faixa de Opções): letra, negrito, cores e alinhamento.',
+  'tab-inserir':'<b>Guia Inserir</b> (dentro da Faixa de Opções): imagens, formas, tabelas.',
+  'tab-layout':'<b>Guia Layout</b> (dentro da Faixa de Opções): margens e orientação da página.',
+  'tab-exibir':'<b>Guia Exibir</b> (dentro da Faixa de Opções): zoom e régua.',
+  doc:'<b>Área do documento</b>: a "folha" branca onde você digita.',
+  status:'<b>Barra de status</b>: mostra a página, o idioma e o zoom.'
+};
+function infoFor(k){ if(INFO_WORD[k]) return INFO_WORD[k]; if(k.startsWith('grp-')||['b','i','u','cor','fonte','tam','al','ac','ar','aj','esp'].includes(k)) return '<b>Botões da Faixa de Opções</b>: cada guia tem grupos de botões (Fonte, Parágrafo…).'; return ''; }
+
+DEMOS.wordParts = el => {
+  el.innerHTML = wordWin({doc:'Toque nas partes desta janela para descobrir o nome de cada uma.'}) + '<div class="say">👆 Toque em qualquer parte da janela acima.</div>';
+  const say = $('.say', el);
+  el.addEventListener('click', e => { const t = e.target.closest('[data-k]'); if(!t) return; const m = infoFor(t.dataset.k); if(m){ say.innerHTML = m; $$('.chosen', el).forEach(x => x.classList.remove('chosen')); t.classList.add('chosen'); } });
+};
+DEMOS.teclas = el => {
+  let txt = 'O gato pulou', cur = 6; const hist = [];
+  el.innerHTML = `<div class="typed" aria-live="polite"></div>
+   <div class="chips" style="gap:8px">
+    <button class="key" data-a="left">← seta</button><button class="key" data-a="right">seta →</button>
+    <button class="key" data-a="bs">⌫ Backspace</button><button class="key" data-a="del">Delete</button>
+    <button class="key" data-a="a">a</button><button class="key" data-a="A">Shift + a</button>
+    <button class="key" data-a="sp">Espaço</button><button class="key" data-a="enter">↵ Enter</button><button class="key" data-a="z">Ctrl + Z</button>
+   </div><div class="say">O cursor (a barrinha piscando) está depois de "gato". Aperte as teclas e veja o que acontece.</div>`;
+  const out = $('.typed', el), say = $('.say', el);
+  const draw = () => { out.innerHTML = esc(txt.slice(0, cur)) + '<span class="cur"></span>' + esc(txt.slice(cur)); };
+  draw();
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]'); if(!b) return; const a = b.dataset.a;
+    const push = () => hist.push([txt, cur]);
+    if(a === 'left'){ cur = Math.max(0, cur-1); say.innerHTML = 'A seta <b>←</b> moveu o cursor para a esquerda, sem apagar nada.'; }
+    else if(a === 'right'){ cur = Math.min(txt.length, cur+1); say.innerHTML = 'A seta <b>→</b> moveu o cursor para a direita.'; }
+    else if(a === 'bs'){ if(cur > 0){ push(); const ch = txt[cur-1]; txt = txt.slice(0, cur-1) + txt.slice(cur); cur--; say.innerHTML = `<b>Backspace</b> apagou "${ch === '\n' ? '↵' : esc(ch)}", a letra que estava <b>à esquerda</b> do cursor.`; } else say.innerHTML = 'Não há nada à esquerda do cursor para o Backspace apagar.'; }
+    else if(a === 'del'){ if(cur < txt.length){ push(); const ch = txt[cur]; txt = txt.slice(0, cur) + txt.slice(cur+1); say.innerHTML = `<b>Delete</b> apagou "${ch === '\n' ? '↵' : esc(ch)}", a letra que estava <b>à direita</b> do cursor.`; } else say.innerHTML = 'Não há nada à direita do cursor para o Delete apagar.'; }
+    else if(a === 'a' || a === 'A'){ push(); txt = txt.slice(0, cur) + a + txt.slice(cur); cur++; say.innerHTML = a === 'A' ? 'Segurando <b>Shift</b>, a letra saiu <b>maiúscula</b>.' : 'Sem o Shift, a letra sai minúscula.'; }
+    else if(a === 'sp'){ push(); txt = txt.slice(0, cur) + ' ' + txt.slice(cur); cur++; say.innerHTML = 'A <b>barra de espaço</b> colocou um espaço entre as palavras.'; }
+    else if(a === 'enter'){ push(); txt = txt.slice(0, cur) + '\n' + txt.slice(cur); cur++; say.innerHTML = '<b>Enter</b> começou um <b>novo parágrafo</b> (uma linha nova).'; }
+    else if(a === 'z'){ if(hist.length){ [txt, cur] = hist.pop(); say.innerHTML = '<b>Ctrl + Z</b> desfez a última coisa que você fez. Pode apertar várias vezes!'; } else say.innerHTML = 'Nada para desfazer ainda.'; }
+    draw();
+  });
+};
+DEMOS.wordFormat = el => {
+  const words = 'Convite|Venha comemorar o fim do curso conosco na sexta-feira, às 9h, no laboratório de informática.'.split('|');
+  el.innerHTML = wordWin({doc:`<div class="p1" style="font-size:20px">${wordSpans(words[0])}</div><div class="p2">${wordSpans(words[1])}</div>`}) + '<div class="say">1º toque numa <b>palavra</b> do documento para selecioná-la. 2º toque num botão de <b>Fonte</b> ou <b>Parágrafo</b>.</div>';
+  const say = $('.say', el); let sel = null; const cores = ['#c00000','#2b579a','#1e7d3a','#222']; let ci = 0; const tams = [11,14,18,24]; let ti = 0;
+  el.addEventListener('click', e => {
+    const w = e.target.closest('.w');
+    if(w){ $$('.w', el).forEach(x => x.style.background = ''); w.style.background = '#b4d1f5'; sel = w; say.innerHTML = `Palavra <b>"${esc(w.textContent)}"</b> selecionada. Agora experimente N, I, S, a cor, o tamanho ou os alinhamentos.`; return; }
+    const b = e.target.closest('[data-k]'); if(!b) return; const k = b.dataset.k;
+    const para = sel ? sel.parentElement : null;
+    if(['al','ac','ar','aj'].includes(k)){
+      if(!para){ say.innerHTML = '⚠️ Primeiro <b>selecione</b> uma palavra do parágrafo que você quer alinhar.'; return; }
+      const m = {al:['left','à esquerda'],ac:['center','centralizado'],ar:['right','à direita'],aj:['justify','justificado (reto dos dois lados)']}[k];
+      para.style.textAlign = m[0]; say.innerHTML = `O parágrafo inteiro ficou <b>${m[1]}</b>.`; return;
+    }
+    if(k === 'esp'){ if(!para){ say.innerHTML = '⚠️ Primeiro <b>selecione</b> uma palavra do parágrafo.'; return; } para.style.lineHeight = para.style.lineHeight === '2.2' ? '' : '2.2'; say.innerHTML = '<b>Espaçamento entre linhas</b>: muda a distância entre as linhas do parágrafo.'; return; }
+    if(!['b','i','u','cor','tam','fonte'].includes(k)) return;
+    if(!sel){ say.innerHTML = '⚠️ Nada aconteceu porque nenhuma palavra está <b>selecionada</b>. Selecione primeiro!'; return; }
+    if(k === 'b'){ sel.style.fontWeight = sel.style.fontWeight === '700' ? '' : '700'; say.innerHTML = '<b>N</b> = <b>Negrito</b>: letra mais grossa, para destacar.'; }
+    if(k === 'i'){ sel.style.fontStyle = sel.style.fontStyle === 'italic' ? '' : 'italic'; say.innerHTML = '<b>I</b> = <i>Itálico</i>: letra inclinada.'; }
+    if(k === 'u'){ sel.style.textDecoration = sel.style.textDecoration === 'underline' ? '' : 'underline'; say.innerHTML = '<b>S</b> = <u>Sublinhado</u>: uma linha embaixo da palavra.'; }
+    if(k === 'cor'){ sel.style.color = cores[ci = (ci+1) % cores.length]; say.innerHTML = '<b>A</b> com barrinha colorida = <b>Cor da Fonte</b>. Toque de novo para trocar a cor.'; }
+    if(k === 'tam'){ ti = (ti+1) % tams.length; sel.style.fontSize = tams[ti]+'px'; say.innerHTML = `<b>Tamanho da fonte</b>: agora ${tams[ti]}. Número maior = letra maior.`; }
+    if(k === 'fonte'){ const f = sel.style.fontFamily ? '' : 'Georgia, serif'; sel.style.fontFamily = f; say.innerHTML = '<b>Tipo de letra (fonte)</b>: muda o desenho da letra.'; }
+  });
+};
+function wordSpans(t){ return t.split(' ').map(w => `<span class="w" style="cursor:pointer;border-radius:3px">${esc(w)}</span>`).join(' '); }
+DEMOS.wordInsert = el => {
+  let tab = 'inserir';
+  el.innerHTML = '<div class="host"></div><div class="say">Toque nas <b>guias</b> para ver os botões de cada uma. Na guia <b>Inserir</b>, teste Imagens, Formas, Ícones e Tabela.</div>';
+  const host = $('.host', el), say = $('.say', el); const items = [];
+  const draw = () => { host.innerHTML = wordWin({tab, doc:`<p style="margin:0 0 8px">Meu trabalho de informática.</p><div class="ins" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">${items.join('')}</div>`}); };
+  draw();
+  const SH = {ret:'<svg width="60" height="40"><rect x="2" y="2" width="56" height="36" fill="#4a78c2"/></svg>', cir:'<svg width="44" height="44"><circle cx="22" cy="22" r="20" fill="#e07b39"/></svg>', seta:'<svg width="70" height="40"><path d="M2 14h42V4l24 16-24 16V26H2z" fill="#2e8b57"/></svg>', est:'<svg width="44" height="44" viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.3 4.6 1.7 7.3L12 17.8 5.6 21.5l1.7-7.3L2 9.6 9 9z" fill="#e8b400"/></svg>'};
+  el.addEventListener('click', e => {
+    const t = e.target.closest('[data-k]'); if(!t) return; const k = t.dataset.k;
+    const sh = e.target.closest('[data-sh]'); if(sh){ items.push(SH[sh.dataset.sh]); draw(); say.innerHTML = 'Forma inserida! No Word de verdade, você pode arrastar as <b>bolinhas dos cantos</b> para mudar o tamanho.'; return; }
+    if(k.startsWith('tab-')){ const n = k.slice(4); if(n === 'arquivo'){ say.innerHTML = 'A guia <b>Arquivo</b> abre Salvar, Abrir, Imprimir… (vamos ver já já).'; return; } tab = n; draw(); say.innerHTML = {inicio:'Guia <b>Página Inicial</b>: formatação de letra e parágrafo.', inserir:'Guia <b>Inserir</b>: tudo que você coloca no documento: imagens, formas, ícones, tabelas.', layout:'Guia <b>Layout</b>: margens, orientação (em pé/deitada) e tamanho da folha.', exibir:'Guia <b>Exibir</b>: zoom e régua.'}[n]; return; }
+    if(k === 'img'){ items.push('<svg width="90" height="60"><rect width="90" height="60" fill="#9fd3f5"/><circle cx="70" cy="16" r="9" fill="#ffd23f"/><path d="M0 60l28-30 20 20 14-12 28 22z" fill="#3c8d4f"/></svg>'); draw(); say.innerHTML = '<b>Imagens</b>: coloca uma foto ou figura que está no computador.'; }
+    else if(k === 'formas'){ say.innerHTML = '<b>Formas</b>: escolha uma: ' + Object.keys(SH).map(s => `<button class="rb" data-k="x" data-sh="${s}" style="border:1px solid #ccc;background:#fff;margin:2px">${SH[s].replace(/width="\d+" height="\d+"/, 'width="30" height="22"')}</button>`).join(''); }
+    else if(k === 'icones'){ items.push('<span style="font-size:36px">⭐</span>'); draw(); say.innerHTML = '<b>Ícones</b>: desenhos simples prontos, como estrela, telefone, casa.'; }
+    else if(k === 'tabela'){ items.push('<table style="border-collapse:collapse"><tr><td style="border:1px solid #555;width:40px;height:18px"></td><td style="border:1px solid #555;width:40px"></td></tr><tr><td style="border:1px solid #555;height:18px"></td><td style="border:1px solid #555"></td></tr></table>'); draw(); say.innerHTML = '<b>Tabela</b>: linhas e colunas para organizar informações.'; }
+    else if(k === 'caixa'){ items.push('<span style="border:1px solid #555;padding:4px 8px">Caixa de texto</span>'); draw(); say.innerHTML = '<b>Caixa de Texto</b>: um quadrinho com texto que pode ser movido.'; }
+  });
+};
+DEMOS.salvarPdf = el => {
+  let step = 0;
+  el.innerHTML = '<div class="host"></div><div class="say"></div>';
+  const host = $('.host', el), say = $('.say', el);
+  const draw = (tipo = 'Documento do Word (*.docx)') => {
+    if(step === 0){ host.innerHTML = wordWin({titulo:'trabalho', doc:'Meu trabalho está pronto! Agora quero enviar em PDF.'}); say.innerHTML = 'Passo 1: toque na guia <b>Arquivo</b>.'; }
+    if(step === 1){ host.innerHTML = `<div class="win w-word"><div class="wt"><span>trabalho - Word</span><span>✕</span></div><div style="display:grid;grid-template-columns:150px 1fr;min-height:210px"><div style="background:#2b579a;color:#fff;padding:10px 0;display:flex;flex-direction:column">${['← Voltar','Novo','Abrir','Salvar','Salvar como','Imprimir','Exportar'].map(n=>`<button data-b="${n}" style="background:none;border:0;color:#fff;text-align:left;padding:8px 14px;cursor:pointer;font-size:13px">${n}</button>`).join('')}</div><div style="padding:16px;color:#555">Escolha uma opção no menu.</div></div></div>`; say.innerHTML = 'Passo 2: no menu do Arquivo, toque em <b>Salvar como</b>.'; }
+    if(step === 2){ host.innerHTML = `<div class="win w-word"><div class="wt"><span>Salvar como</span><span>✕</span></div><div style="padding:14px;display:grid;gap:10px;font-size:13px">
+      <div>📁 Local: <b>Documentos</b></div>
+      <label>Nome do arquivo: <input value="trabalho" style="border:1px solid #bbb;padding:4px;width:150px" readonly></label>
+      <label>Tipo: <select class="tipo" style="border:1px solid #bbb;padding:4px">${['Documento do Word (*.docx)','PDF (*.pdf)','Texto sem formatação (*.txt)'].map(o=>`<option ${o===tipo?'selected':''}>${o}</option>`).join('')}</select></label>
+      <div><button data-b="salvar" style="background:#2b579a;color:#fff;border:0;padding:7px 18px;border-radius:4px;cursor:pointer">Salvar</button></div></div></div>`; say.innerHTML = 'Passo 3: no campo <b>Tipo</b>, troque para <b>PDF (*.pdf)</b>. Passo 4: toque em <b>Salvar</b>.'; }
+  };
+  draw();
+  el.addEventListener('click', e => {
+    if(step === 0){ const t = e.target.closest('[data-k]'); if(t && t.dataset.k === 'tab-arquivo'){ step = 1; draw(); } else if(t) say.innerHTML = 'Passo 1: procure a guia <b>Arquivo</b>, na faixa azul de cima, à esquerda.'; return; }
+    const b = e.target.closest('[data-b]'); if(!b) return; const n = b.dataset.b;
+    if(step === 1){ if(n === 'Salvar como'){ step = 2; draw(); } else say.innerHTML = `"${n}" não é o que queremos agora. Procure <b>Salvar como</b>.`; return; }
+    if(step === 2 && n === 'salvar'){
+      const tipo = $('.tipo', el).value;
+      if(tipo.startsWith('PDF')){ say.innerHTML = '🎉 <b>trabalho.pdf</b> foi criado na pasta Documentos! Agora ele abre igual em qualquer computador ou celular. <button class="btn" data-b="again" style="min-height:36px;padding:4px 12px">Fazer de novo</button>'; }
+      else { say.innerHTML = `Salvou como <b>${tipo.split(' (')[0]}</b>, não como PDF. Troque o <b>Tipo</b> e tente de novo.`; }
+    }
+    if(n === 'again'){ step = 0; draw(); }
+  });
+};
+/* Excel */
+DEMOS.excelHunt = el => {
+  el.innerHTML = excelWin({}, {cols:6, rows:8}) + '<div class="say"></div><div class="row" style="margin-top:8px"><b>Sequência de acertos: <span class="stk">0</span></b> <span class="mute small">Recorde: <span class="rec">0</span></span></div>';
+  const say = $('.say', el); let alvo, stk = 0, rec = 0;
+  const novo = () => { let a; do { a = LET[Math.floor(Math.random()*6)] + (1+Math.floor(Math.random()*8)); } while(a === alvo); alvo = a; say.innerHTML = `🎯 Caça à célula: toque na célula <b style="font-size:20px">${alvo}</b>`; };
+  novo();
+  el.addEventListener('click', e => {
+    const td = e.target.closest('td[data-ref]');
+    if(!td){ const h = e.target.closest('th[data-k]'); if(h) say.innerHTML = h.dataset.k.startsWith('col') ? `Isso é o cabeçalho da <b>coluna ${h.textContent}</b> (letras ficam em cima). Procure a célula <b>${alvo}</b>.` : `Isso é o cabeçalho da <b>linha ${h.textContent}</b> (números ficam do lado). Procure a célula <b>${alvo}</b>.`; return; }
+    $$('td.sel', el).forEach(x => x.classList.remove('sel')); $$('th.hl', el).forEach(x => x.classList.remove('hl'));
+    td.classList.add('sel'); const ref = td.dataset.ref; $('[data-k=namebox]', el).textContent = ref;
+    $(`[data-k="col-${ref[0]}"]`, el).classList.add('hl'); $(`[data-k="row-${ref.slice(1)}"]`, el).classList.add('hl');
+    if(ref === alvo){ stk++; rec = Math.max(rec, stk); $('.stk', el).textContent = stk; $('.rec', el).textContent = rec; td.textContent = '✓'; setTimeout(() => { td.textContent = ''; novo(); }, 650); say.innerHTML = `✅ Isso! <b>${ref}</b> = coluna <b>${ref[0]}</b> + linha <b>${ref.slice(1)}</b>. Veja a <b>Caixa de Nome</b> (canto de cima, à esquerda) mostrando ${ref}.`; }
+    else { stk = 0; $('.stk', el).textContent = 0; say.innerHTML = `Você tocou na <b>${ref}</b> (coluna ${ref[0]}, linha ${ref.slice(1)}). Procure <b>${alvo}</b>: primeiro ache a letra em cima, depois desça até o número.`; }
+  });
+};
+DEMOS.excelSandbox = el => {
+  const cells = {A1:'Fruta',B1:'Qtd',C1:'Preço',D1:'Total',A2:'Banana',B2:6,C2:2,A3:'Maçã',B3:4,C3:3,A4:'Uva',B4:2,C4:8,A5:'Laranja',B5:10,C5:1,A6:'Soma'};
+  el.innerHTML = excelWin(cells, {cols:4, rows:7, nome:'Feira', fx:true}) + `<div class="chips"><span class="mute small" style="align-self:center">Experimente em D2:</span><button class="chip" data-f="=B2*C2">=B2*C2</button><button class="chip" data-f="=B2+B3">=B2+B3</button><button class="chip" data-f="=SOMA(B2:B5)">=SOMA(B2:B5)</button><button class="chip" data-f="=MÉDIA(C2:C5)">=MÉDIA(C2:C5)</button><button class="chip" data-f="=B5/2">=B5/2</button></div><div class="say">Toque numa célula vazia (ex.: <b>D2</b> ou <b>B6</b>), digite uma fórmula na <b>barra fx</b> e aperte <b>Enter</b>. Ou toque num exemplo acima.</div>`;
+  const say = $('.say', el), fxin = $('.fxin', el), nb = $('[data-k=namebox]', el); let sel = 'D2';
+  const draw = () => { fillGrid(el, cells); $$('td.sel', el).forEach(x => x.classList.remove('sel')); $(`td[data-ref="${sel}"]`, el).classList.add('sel'); nb.textContent = sel; fxin.value = cells[sel] === undefined ? '' : String(cells[sel]); };
+  draw();
+  const apply = (ref, val) => {
+    val = val.trim();
+    if(val === '') delete cells[ref];
+    else if(!val.startsWith('=') && !isNaN(parseFloat(val.replace(',', '.'))) && /^-?[\d.,]+$/.test(val)) cells[ref] = parseFloat(val.replace(',', '.'));
+    else cells[ref] = val;
+    draw();
+    const v = calcCell(cells, ref);
+    if(String(val).startsWith('=')){
+      if(typeof v === 'string' && v.startsWith('#')) say.innerHTML = `A célula ${ref} mostrou <b>${v}</b>: o Excel não entendeu a fórmula. Confira se começou com <b>=</b> e se usou <b>;</b> e <b>:</b> certinho.`;
+      else say.innerHTML = `✅ ${ref} calculou <b>${esc(val)}</b> e mostrou <b>${fmtN(v)}</b>. Na célula aparece o <b>resultado</b>; na barra fx aparece a <b>fórmula</b>. Mude um número da coluna B ou C e veja o total mudar sozinho!`;
+    } else if(val !== '') say.innerHTML = `Você escreveu <b>${esc(val)}</b> em ${ref}. Sem o sinal de <b>=</b> no começo, o Excel guarda só o que foi digitado, sem calcular.`;
+  };
+  el.addEventListener('click', e => {
+    const c = e.target.closest('[data-f]'); if(c){ sel = 'D2'; apply('D2', c.dataset.f); return; }
+    const td = e.target.closest('td[data-ref]'); if(!td) return;
+    sel = td.dataset.ref; draw(); fxin.focus();
+    say.innerHTML = cells[sel] !== undefined && String(cells[sel]).startsWith('=') ? `A célula ${sel} tem a fórmula <b>${esc(cells[sel])}</b> (veja na barra fx).` : `Célula <b>${sel}</b> selecionada. Digite na barra <b>fx</b> e aperte Enter.`;
+  });
+  fxin.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); apply(sel, fxin.value); } });
+};
+DEMOS.excelCrit = el => {
+  const cells = {A1:'Cliente',B1:'Valor',C1:'Situação',A2:'Ana',B2:50,C2:'Pago',A3:'Bruno',B3:30,C3:'Pendente',A4:'Carla',B4:20,C4:'Pago',A5:'Davi',B5:40,C5:'Pendente',A6:'Eva',B6:10,C6:'Pendente',A8:'Resultado:'};
+  const F = [
+    ['=CONT.SE(C2:C6;"Pago")','Conta quantas células de C2 até C6 têm a palavra "Pago". As células amarelas são as contadas.'],
+    ['=CONT.SE(C2:C6;"Pendente")','Mesma função, agora procurando "Pendente".'],
+    ['=SOMASES(B2:B6;C2:C6;"Pago")','Soma os valores da coluna B (verdes) só nas linhas em que a coluna C diz "Pago" (amarelas).'],
+    ['=SOMASES(B2:B6;C2:C6;"Pendente")','Quanto ainda falta receber: soma só os "Pendente".'],
+    ['=B2*10%','10% do valor de Ana (50). 10% é o mesmo que multiplicar por 0,1.']
+  ];
+  el.innerHTML = excelWin(cells, {cols:3, rows:8, nome:'Clientes', widths:[84,84,96]}) + `<div class="chips">${F.map((f,i)=>`<button class="chip" data-i="${i}">${esc(f[0])}</button>`).join('')}</div><div class="say">Toque numa fórmula acima para ver o que ela faz. O resultado aparece em <b>B8</b>.</div>`;
+  fillGrid(el, cells);
+  const say = $('.say', el);
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-i]'); if(!b) return; const [f, txt] = F[+b.dataset.i];
+    cells.B8 = f; fillGrid(el, cells); $$('td.hi,td.hs', el).forEach(x => x.classList.remove('hi','hs'));
+    const crit = (f.match(/"(\w+)"/) || [])[1];
+    if(crit) for(let r=2;r<=6;r++) if(cells['C'+r] === crit){ $(`td[data-ref="C${r}"]`, el).classList.add('hi'); if(f.startsWith('=SOMASES')) $(`td[data-ref="B${r}"]`, el).classList.add('hs'); }
+    if(f === '=B2*10%') $(`td[data-ref="B2"]`, el).classList.add('hs');
+    $('[data-k=namebox]', el).textContent = 'B8'; $('.fxin', el).value = f;
+    $$('td.sel', el).forEach(x => x.classList.remove('sel')); $('td[data-ref="B8"]', el).classList.add('sel');
+    say.innerHTML = `<code>${esc(f)}</code> = <b>${fmtN(calcCell(cells, 'B8'))}</b><br>${txt}`;
+  });
+};
+/* PowerPoint */
+DEMOS.pptExplore = el => {
+  const slides = [{lay:'titulo', t:'Minha Cidade', s:'Trabalho de Informática'}]; let cur = 0;
+  el.innerHTML = '<div class="host"></div><div class="lay hide"></div><div class="say">Toque em <b>Novo Slide</b>, depois em <b>Layout</b>. Toque também nas miniaturas da esquerda.</div>';
+  const host = $('.host', el), lay = $('.lay', el), say = $('.say', el);
+  const draw = () => { host.innerHTML = pptWin({slides, cur}); };
+  draw();
+  const LAYS = {titulo:'Slide de Título', conteudo:'Título e Conteúdo', branco:'Em Branco'};
+  el.addEventListener('click', e => {
+    const l = e.target.closest('[data-lay]'); if(l){ slides[cur].lay = l.dataset.lay; if(l.dataset.lay === 'conteudo' && !slides[cur].items && cur > 0){ slides[cur].t = 'Pontos turísticos'; slides[cur].items = ['Praia','Lagoa','Centro histórico']; } lay.classList.add('hide'); draw(); say.innerHTML = {titulo:'<b>Slide de Título</b>: título grande e subtítulo. Bom para a capa.', conteudo:'<b>Título e Conteúdo</b>: um título em cima e uma lista de tópicos embaixo.', branco:'<b>Em Branco</b>: slide vazio, para colocar o que quiser.'}[l.dataset.lay]; return; }
+    const th = e.target.closest('.th'); if(th){ cur = +th.dataset.i; draw(); say.innerHTML = `Você abriu o slide ${cur+1}. O <b>painel de miniaturas</b> (à esquerda) mostra todos os slides; o do meio é o que você está editando.`; return; }
+    const t = e.target.closest('[data-k]'); if(!t) return; const k = t.dataset.k;
+    if(k === 'novoslide'){ slides.splice(cur+1, 0, {lay:'conteudo'}); cur++; draw(); say.innerHTML = `<b>Novo Slide</b> criou o slide ${cur+1}. Veja ele aparecer na lista de miniaturas!`; }
+    else if(k === 'layout'){ lay.innerHTML = 'Escolha o layout do slide atual: ' + Object.entries(LAYS).map(([k,n]) => `<button data-lay="${k}">${n}</button>`).join(''); lay.classList.remove('hide'); say.innerHTML = '<b>Layout</b> muda a arrumação das caixas do slide.'; }
+    else if(k === 'slide') say.innerHTML = 'Este é o <b>slide em edição</b>. No PowerPoint, você clica nas caixas tracejadas para digitar.';
+    else if(k === 'thumbs') say.innerHTML = 'Este é o <b>painel de miniaturas</b>: mostra todos os slides em ordem.';
+    else if(k.startsWith('tab-')) say.innerHTML = `Guia <b>${t.textContent}</b>. Nesta demonstração, use a Página Inicial.`;
+  });
+};
+DEMOS.pptDesign = el => {
+  let theme = 'branco';
+  const s = {lay:'conteudo', t:'Reciclagem', items:['Separe o lixo','Lave as embalagens','Leve ao ponto de coleta']};
+  el.innerHTML = '<div class="host"></div><div class="say">Toque num <b>tema</b> da guia Design. Repare que muda <b>tudo de uma vez</b>: fundo, cores e letras.</div>';
+  const host = $('.host', el), say = $('.say', el);
+  const draw = () => { host.innerHTML = pptWin({tab:'design', slides:[{lay:'titulo',t:'Reciclagem',s:'Turma de Informática'}, s], cur:1, theme}); };
+  draw();
+  el.addEventListener('click', e => { const b = e.target.closest('[data-th]'); if(!b) return; theme = b.dataset.th; draw(); say.innerHTML = `Tema <b>${THEMES[theme].nome}</b> aplicado a todos os slides (veja as miniaturas também).`; });
+};
+DEMOS.pptFix = el => {
+  const st = {texto:false, letra:false, contraste:false};
+  el.innerHTML = `<div class="host" style="max-width:460px"></div><div style="margin-top:10px"><b>Legibilidade:</b><div class="meter"><i></i></div></div>
+   <div class="chips"><button class="chip" data-f="texto">✂️ Trocar o textão por tópicos curtos</button><button class="chip" data-f="letra">🔠 Aumentar a letra</button><button class="chip" data-f="contraste">🌗 Melhorar o contraste</button></div>
+   <div class="say">Este slide está difícil de ler. Conserte usando os botões acima!</div>`;
+  const host = $('.host', el), say = $('.say', el);
+  const draw = () => {
+    const bg = st.contraste ? '#ffffff' : '#ffe259', fg = st.contraste ? '#1f2328' : '#f6c744';
+    const fs = st.letra ? 'clamp(13px,3vw,18px)' : '8px';
+    const body = st.texto ? `<ul style="font-size:${fs}"><li>Beba água</li><li>Durma bem</li><li>Faça exercícios</li></ul>` : `<div style="font-size:${fs};line-height:1.3">Para ter uma vida saudável é importante beber bastante água durante todo o dia, dormir pelo menos oito horas por noite, comer frutas e verduras e também fazer exercícios físicos regularmente, de preferência com acompanhamento, além de evitar ficar muito tempo sentado na frente de telas e cuidar da saúde mental.</div>`;
+    host.innerHTML = `<div class="slide" style="background:${bg};color:${fg};justify-content:flex-start"><div class="t1">Saúde</div>${body}</div>`;
+    const n = Object.values(st).filter(Boolean).length; $('.meter i', el).style.width = (20 + n*26.6) + '%';
+  };
+  draw();
+  el.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if(!b) return; const f = b.dataset.f; st[f] = !st[f]; draw();
+    const msg = {texto:'<b>Pouco texto</b>: tópicos curtos. Quem apresenta fala; o slide só lembra as ideias.', letra:'<b>Letra grande</b>: quem está no fundo da sala precisa conseguir ler.', contraste:'<b>Contraste</b>: letra escura em fundo claro (ou clara em fundo escuro). Amarelo no amarelo some!'}[f];
+    say.innerHTML = (st[f] ? '✅ ' : '↩️ Voltou ao ruim. ') + msg + (Object.values(st).every(Boolean) ? '<br>🎉 Slide consertado! Essas são as <b>regras de ouro</b>.' : ''); });
+};
+DEMOS.pptAnim = el => {
+  let tab = 'trans';
+  const slides = [{lay:'titulo', t:'Festa Junina', s:'Turma de Informática'}, {lay:'conteudo', t:'Comidas típicas', items:['Pamonha','Canjica','Milho cozido']}];
+  el.innerHTML = '<div class="host"></div><div class="say">Na guia <b>Transições</b>, toque num efeito para ver a <b>troca</b> do slide 1 para o 2. Depois abra a guia <b>Animações</b> e a guia <b>Apresentação de Slides</b>.</div>';
+  const host = $('.host', el), say = $('.say', el); let cur = 1;
+  const draw = () => { host.innerHTML = pptWin({tab, slides, cur}); };
+  draw();
+  el.addEventListener('click', e => {
+    const t = e.target.closest('[data-k]'); if(!t) return; const k = t.dataset.k;
+    if(t.dataset.tab){ if(['trans','anim','apres'].includes(t.dataset.tab)){ tab = t.dataset.tab; draw(); say.innerHTML = {trans:'Guia <b>Transições</b>: efeitos na <b>passagem de um slide para o outro</b>.', anim:'Guia <b>Animações</b>: efeitos em <b>um objeto dentro do slide</b> (título, texto, imagem).', apres:'Guia <b>Apresentação de Slides</b>: daqui você começa a apresentar em tela cheia.'}[tab]; } else say.innerHTML = 'Nesta demonstração, use as guias <b>Transições</b>, <b>Animações</b> e <b>Apresentação de Slides</b>.'; return; }
+    if(k === 'tr'){ const tr = t.dataset.tr; cur = 1; draw(); const sl = $('.slide', host);
+      if(tr === 'nenhuma'){ say.innerHTML = 'Sem transição: o slide só troca, de repente.'; return; }
+      $('.stage', host).innerHTML = slideHTML(slides[0]); setTimeout(() => { const st = $('.stage', host); st.style.overflow = 'hidden'; st.innerHTML = slideHTML(slides[1]); $('.slide', st).style.animation = `${tr} .9s ease`; }, 500);
+      say.innerHTML = `<b>Transição ${t.textContent.trim()}</b>: o efeito aconteceu na <b>troca do slide 1 para o slide 2</b>.`; return; }
+    if(k === 'an'){ const an = t.dataset.an; const tt = $('.slide .t1', host); tt.style.animation = 'none'; void tt.offsetWidth; tt.style.animation = `${an} ${an==='appear'?'.6s':'.9s'} ease both`; say.innerHTML = `<b>Animação ${t.textContent.trim()}</b>: só o <b>título</b> se mexeu, dentro do mesmo slide.`; return; }
+    if(k === 'docomeco' || k === 'doatual'){ startShow(slides, k === 'docomeco' ? 0 : cur); say.innerHTML = '<b>Do Começo</b> (atalho <span class="kbd">F5</span>) abre a apresentação em tela cheia desde o slide 1. Clique para avançar; <span class="kbd">Esc</span> sai.'; }
+  });
+};
+function startShow(slides, i = 0, theme = THEMES.branco){
+  const ov = document.createElement('div'); ov.className = 'showov'; document.body.appendChild(ov);
+  const draw = () => { ov.innerHTML = slideHTML(slides[i], theme) + `<div class="hint">Slide ${i+1} de ${slides.length} · clique para avançar · Esc para sair</div>`; $('.slide', ov).style.animation = 'fadein .5s'; };
+  const close = () => { ov.remove(); document.removeEventListener('keydown', key); };
+  const key = e => { if(e.key === 'Escape') close(); else if(['ArrowRight',' ','Enter'].includes(e.key)){ e.preventDefault(); next(); } };
+  const next = () => { i++; if(i >= slides.length){ ov.innerHTML = '<div style="color:#fff;text-align:center">Fim da apresentação.<br><span style="color:#aaa;font-size:14px">Clique para sair</span></div>'; ov.onclick = close; } else draw(); };
+  ov.onclick = next; document.addEventListener('keydown', key); draw();
+}
+function initDemos(root){ $$('[data-demo]', root).forEach(d => { const lbl = d.dataset.lbl || 'Experimente'; const inner = document.createElement('div'); d.innerHTML = `<div class="lbl">${lbl}</div>`; d.appendChild(inner); d.classList.add('demo'); DEMOS[d.dataset.demo](inner); }); }
+
+/* ============ CONTEÚDO DAS PROVAS ============ */
+const WORD_RIB_KEYS = ['ribbon','tab-arquivo','tab-inicio','tab-inserir','tab-layout','tab-exibir','grp-fonte','grp-par','fonte','tam','b','i','u','cor','al','ac','ar','aj','esp'];
+const PROVAS = {
+word: { nome:'Word', cor:'#2b579a', soft:'#e8eef8', ic:'W', desc:'Digitação, formatação e PDF',
+ blocos: [
+ { titulo:'Conhecendo o Word e digitando',
+   rev:`<p>O <b>Word</b> é o programa para escrever textos: trabalhos, cartas, currículos, convites. Antes de formatar qualquer coisa, você precisa conhecer a janela e as teclas básicas.</p>
+   <h3 id="w-partes">1. As partes da janela</h3>
+   <ul><li><b>Barra de título</b>: no topo, mostra o nome do arquivo.</li>
+   <li><b>Faixa de Opções</b>: a faixa de cima, com as <b>guias</b> (Arquivo, Página Inicial, Inserir, Layout, Exibir) e, embaixo delas, os <b>botões</b> daquela guia.</li>
+   <li><b>Área do documento</b>: a folha branca onde você digita.</li>
+   <li><b>Barra de status</b>: a faixa de baixo, com número de páginas e zoom.</li></ul>
+   <div data-demo="wordParts" data-lbl="Experimente: toque nas partes da janela"></div>
+   <h3 id="w-novo">2. Começando um documento</h3>
+   <p>Para começar um documento vazio: <b>Arquivo → Novo → Documento em branco</b>. Quando você abre o Word, ele também oferece "Documento em branco" logo na tela inicial.</p>
+   <h3 id="w-teclas">3. As teclas da digitação</h3>
+   <ul><li><span class="kbd">Shift</span> + letra: escreve a letra <b>maiúscula</b>.</li>
+   <li><span class="kbd">Enter</span>: começa um <b>novo parágrafo</b> (pula para a linha de baixo).</li>
+   <li><span class="kbd">Backspace ⌫</span>: apaga a letra <b>à esquerda</b> do cursor.</li>
+   <li><span class="kbd">Delete</span>: apaga a letra <b>à direita</b> do cursor.</li>
+   <li><span class="kbd">Ctrl</span> + <span class="kbd">Z</span>: <b>desfaz</b> o que você acabou de fazer.</li></ul>
+   <div data-demo="teclas" data-lbl="Laboratório das teclas"></div>`,
+   q: [
+    { id:'w1', tipo:'ui', enun:'Na janela do Word abaixo, toque na <b>Faixa de Opções</b>.', mock:() => wordWin({doc:'Texto de exemplo.'}), ok:WORD_RIB_KEYS, dica:'Volte em "1. As partes da janela" e toque nas partes da janela de exemplo até encontrar a Faixa de Opções.' },
+    { id:'w2', tipo:'match', enun:'Ligue cada tecla ao que ela faz.', pares:[['Enter','Começa um novo parágrafo'],['Backspace ⌫','Apaga a letra à esquerda do cursor'],['Delete','Apaga a letra à direita do cursor'],['Shift + letra','Escreve uma letra maiúscula']], dica:'Use o "Laboratório das teclas" na parte 3: aperte cada tecla e leia o que aconteceu.' },
+    { id:'w3', tipo:'mc', enun:'Você quer começar um documento novo, sem nada escrito. Qual caminho usar?', ops:['Arquivo → Novo → Documento em branco','Inserir → Imagens','Página Inicial → Negrito','Exibir → Zoom'], c:0, dica:'Releia a parte "2. Começando um documento".' }
+   ]},
+ { titulo:'Formatando texto e parágrafos',
+   rev:`<p>Formatar é deixar o texto do jeito certo: letra maior, negrito, centralizado… Quase tudo fica na guia <b>Página Inicial</b>.</p>
+   <h3 id="w-sel">1. A regra número 1: selecione antes!</h3>
+   <p>O Word só formata o que está <b>selecionado</b> (pintado de azul). Para selecionar, arraste o mouse por cima do texto ou dê <b>dois cliques</b> numa palavra. Sem selecionar, o botão não muda o texto que já está escrito.</p>
+   <h3 id="w-fonte">2. Grupo Fonte (a letra)</h3>
+   <ul><li><b>Tipo de letra</b> (ex.: Calibri) e <b>tamanho</b> (ex.: 11, 14, 24). Número maior, letra maior.</li>
+   <li><b>N</b> = <b>Negrito</b> (letra grossa) · <b>I</b> = <i>Itálico</i> (inclinada) · <b>S</b> = <u>Sublinhado</u> (linha embaixo).</li>
+   <li><b>A</b> com barrinha colorida = <b>Cor da Fonte</b>.</li></ul>
+   <h3 id="w-par">3. Grupo Parágrafo (o alinhamento)</h3>
+   <p>Os quatro botões de risquinhos mostram para onde o texto vai:</p>
+   <ul><li><b>Alinhar à Esquerda</b>: texto comum, começando na margem esquerda.</li>
+   <li><b>Centralizar</b>: no meio da linha. Ótimo para <b>títulos</b>.</li>
+   <li><b>Alinhar à Direita</b>: encostado na margem direita, como a <b>data</b> no canto de uma carta.</li>
+   <li><b>Justificar</b>: reto dos <b>dois lados</b>, como em jornais e livros.</li></ul>
+   <p>O alinhamento vale para o <b>parágrafo inteiro</b>. Ao lado fica o <b>Espaçamento entre Linhas</b>.</p>
+   <div data-demo="wordFormat" data-lbl="Experimente: selecione uma palavra e formate"></div>`,
+   q: [
+    { id:'w4', tipo:'ui', enun:'Toque no botão que deixa o texto em <b>negrito</b>.', mock:() => wordWin({doc:'Texto de exemplo.'}), ok:['b'], dica:'Releia "2. Grupo Fonte" e teste os botões na janela de exemplo da revisão.' },
+    { id:'w5', tipo:'mc', enun:'Antes de colocar uma palavra em negrito, o que você precisa fazer?', ops:['Selecionar a palavra','Salvar o arquivo em PDF','Apertar Enter','Fechar e abrir o Word'], c:0, dica:'A resposta está em "1. A regra número 1". No exemplo, tente apertar N sem selecionar nada.' },
+    { id:'w6', tipo:'ui', enun:'O título do trabalho deve ficar <b>no meio da linha</b>. Toque no botão certo.', mock:() => wordWin({doc:'<div>Meu Trabalho</div>'}), ok:['ac'], dica:'Veja "3. Grupo Parágrafo" e teste os quatro botões de alinhamento no exemplo.' },
+    { id:'w7', tipo:'match', enun:'Ligue cada alinhamento ao seu uso.', pares:[['Centralizar','Título no meio da página'],['Justificar','Texto reto dos dois lados, como em jornal'],['Alinhar à Direita','Data no canto direito de uma carta'],['Alinhar à Esquerda','Texto comum, começando na margem esquerda']], dica:'A lista em "3. Grupo Parágrafo" explica cada alinhamento.' }
+   ]},
+ { titulo:'Imagens, formas e PDF',
+   rev:`<h3 id="w-ins">1. A guia Inserir</h3>
+   <p>Tudo o que você <b>coloca</b> no documento fica na guia <b>Inserir</b>:</p>
+   <ul><li><b>Imagens</b>: uma foto ou figura salva no computador.</li>
+   <li><b>Formas</b>: retângulo, círculo, seta, estrela…</li>
+   <li><b>Ícones</b>: desenhos simples prontos.</li>
+   <li><b>Tabela</b>: linhas e colunas para organizar informações.</li></ul>
+   <p>Depois de inserir, arraste as <b>bolinhas dos cantos</b> para mudar o tamanho.</p>
+   <div data-demo="wordInsert" data-lbl="Experimente: as guias e o Inserir"></div>
+   <h3 id="w-pdf">2. Salvando em PDF</h3>
+   <p>O <b>PDF</b> é um formato que <b>abre igual em qualquer computador ou celular</b>, mesmo sem Word. Por isso é o melhor para <b>enviar</b> um currículo ou trabalho: ninguém mexe sem querer no seu texto, e as letras e imagens ficam no lugar.</p>
+   <p>Os passos: <b>Arquivo</b> → <b>Salvar como</b> → no campo <b>Tipo</b>, escolha <b>PDF</b> → <b>Salvar</b>.</p>
+   <div data-demo="salvarPdf" data-lbl="Experimente: salve o trabalho em PDF"></div>`,
+   q: [
+    { id:'w8', tipo:'ui', enun:'Você quer colocar uma <b>seta</b> no documento. Toque na <b>guia</b> onde ficam Imagens e Formas.', mock:() => wordWin({doc:'Texto de exemplo.'}), ok:['tab-inserir'], dica:'Releia "1. A guia Inserir". No exemplo, toque nas guias e veja os botões de cada uma.' },
+    { id:'w9', tipo:'order', enun:'Toque nos passos <b>na ordem certa</b> para salvar o documento em PDF.', itens:['Clicar em Arquivo','Clicar em Salvar como','Escolher PDF no campo Tipo','Clicar em Salvar'], dica:'Faça o exemplo "salve o trabalho em PDF" da parte 2: ele mostra os passos na ordem.' },
+    { id:'w10', tipo:'mc', enun:'Por que é bom enviar um currículo em PDF?', ops:['Porque abre igual em qualquer computador ou celular','Porque o PDF deixa o texto colorido sozinho','Porque o PDF corrige os erros de digitação','Porque só arquivos PDF podem ser impressos'], c:0, dica:'Releia o primeiro parágrafo de "2. Salvando em PDF".' }
+   ]}
+ ]},
+excel: { nome:'Excel', cor:'#217346', soft:'#e6f2eb', ic:'X', desc:'Células, fórmulas e funções',
+ blocos: [
+ { titulo:'A grade do Excel',
+   rev:`<p>O <b>Excel</b> é o programa das <b>planilhas</b>: tabelas que fazem contas sozinhas. Tudo nele acontece numa grade.</p>
+   <h3 id="e-grade">1. Colunas, linhas e células</h3>
+   <ul><li><b>Colunas</b> vão de cima para baixo e têm <b>letras</b>: A, B, C…</li>
+   <li><b>Linhas</b> vão da esquerda para a direita e têm <b>números</b>: 1, 2, 3…</li>
+   <li><b>Célula</b> é cada quadradinho: o encontro de uma coluna com uma linha.</li></ul>
+   <h3 id="e-end">2. O endereço da célula</h3>
+   <p>Cada célula tem um <b>endereço</b>: primeiro a <b>letra da coluna</b>, depois o <b>número da linha</b>. A célula na coluna C e na linha 4 é a <b>C4</b>. O endereço da célula selecionada aparece na <b>Caixa de Nome</b>, no canto de cima à esquerda.</p>
+   <div data-demo="excelHunt" data-lbl="Jogo: caça à célula"></div>
+   <h3 id="e-int">3. Intervalo: várias células de uma vez</h3>
+   <p>Os <b>dois-pontos ( : )</b> querem dizer "<b>até</b>". <code>A1:A4</code> é de A1 até A4: as células A1, A2, A3 e A4. <code>B2:D2</code> é B2, C2 e D2.</p>`,
+   q: [
+    { id:'e1', tipo:'cell', enun:'Toque na célula <b>B3</b>.', ok:'B3', dica:'Jogue a "Caça à célula" na revisão: ache a letra em cima, depois desça até o número.' },
+    { id:'e2', tipo:'mc', enun:'No Excel, as <b>colunas</b> são identificadas por… e as <b>linhas</b> por…', ops:['Colunas por letras e linhas por números','Colunas por números e linhas por letras','Colunas por cores e linhas por letras','Colunas por nomes e linhas por cores'], c:0, dica:'Releia "1. Colunas, linhas e células" e olhe os cabeçalhos da grade no jogo.' },
+    { id:'e3', tipo:'mc', enun:'O que quer dizer o intervalo <code>A1:A4</code>?', ops:['As células de A1 até A4 (A1, A2, A3 e A4)','Só as células A1 e A4','A1 dividido por A4','A coluna A inteira'], c:0, dica:'A parte "3. Intervalo" explica o que os dois-pontos significam.' }
+   ]},
+ { titulo:'Fórmulas: o motor do Excel',
+   rev:`<h3 id="e-igual">1. Toda fórmula começa com =</h3>
+   <p>Para o Excel fazer uma conta, a célula precisa começar com o sinal de <b>igual ( = )</b>. Sem ele, o Excel acha que é só um texto. Na célula aparece o <b>resultado</b>; na <b>barra fx</b> aparece a <b>fórmula</b>.</p>
+   <h3 id="e-op">2. Os sinais das contas</h3>
+   <ul><li><code>+</code> somar · <code>-</code> subtrair</li>
+   <li><code>*</code> (asterisco) <b>multiplicar</b> · <code>/</code> (barra) <b>dividir</b></li></ul>
+   <p>Exemplo: <code>=B2*C2</code> multiplica o que está em B2 pelo que está em C2. Se você mudar o número de B2, o resultado muda sozinho!</p>
+   <h3 id="e-func">3. SOMA e MÉDIA</h3>
+   <ul><li><code>=SOMA(B2:B5)</code>: soma todos os números de B2 até B5.</li>
+   <li><code>=MÉDIA(B2:B5)</code>: soma todos e <b>divide pela quantidade</b> de números. Ex.: a média de 2, 4 e 6 é (2+4+6) ÷ 3 = 4.</li></ul>
+   <div data-demo="excelSandbox" data-lbl="Laboratório: escreva fórmulas de verdade"></div>`,
+   q: [
+    { id:'e4', tipo:'mc', enun:'Toda fórmula no Excel começa com qual sinal?', ops:['=','#','?','@'], c:0, dica:'Está no título da parte 1 da revisão.' },
+    { id:'e5', tipo:'match', enun:'Ligue cada sinal à conta que ele faz no Excel.', pares:[['+','Somar'],['-','Subtrair'],['*','Multiplicar'],['/','Dividir']], dica:'Veja "2. Os sinais das contas".' },
+    { id:'e6', tipo:'num', enun:'Na planilha abaixo, que número vai aparecer na célula B6 com a fórmula <code>=SOMA(B2:B5)</code>?', grid:{A1:'Mês',B1:'Vendas',A2:'Jan',B2:10,A3:'Fev',B3:20,A4:'Mar',B4:30,A5:'Abr',B5:40,A6:'Total',B6:'?'}, cols:2, rows:6, resp:100, dica:'Releia "3. SOMA e MÉDIA". Você pode digitar estes números no Laboratório e testar a fórmula lá.' },
+    { id:'e7', tipo:'num', enun:'E com a fórmula <code>=MÉDIA(B2:B5)</code>, usando a mesma planilha, qual seria o resultado?', grid:{A1:'Mês',B1:'Vendas',A2:'Jan',B2:10,A3:'Fev',B3:20,A4:'Mar',B4:30,A5:'Abr',B5:40,A6:'Média',B6:'?'}, cols:2, rows:6, resp:25, dica:'Na parte 3, veja como a média é calculada: some tudo e divida pela quantidade de números.' }
+   ]},
+ { titulo:'Porcentagem, CONT.SE e SOMASES',
+   rev:`<h3 id="e-pct">1. Porcentagem</h3>
+   <p>10% quer dizer 10 de cada 100. No Excel, para calcular 10% de um valor, use <code>=B2*10%</code> (é o mesmo que <code>=B2*0,1</code>). Exemplo: 10% de 50 é 5.</p>
+   <h3 id="e-cont">2. CONT.SE: contar o que combina</h3>
+   <p><code>=CONT.SE(C2:C6;"Pago")</code> <b>conta quantas células</b> de C2 até C6 têm a palavra "Pago". Ela não soma valores: ela conta <b>quantas são</b>.</p>
+   <h3 id="e-somases">3. SOMASES: somar só o que combina</h3>
+   <p><code>=SOMASES(B2:B6;C2:C6;"Pago")</code> soma os valores da coluna B, <b>mas só nas linhas</b> em que a coluna C diz "Pago". A ordem é: <b>o que somar</b> ; <b>onde procurar</b> ; <b>o que procurar</b>.</p>
+   <div class="box tip">No Excel em português, as partes de uma função são separadas por <b>ponto e vírgula ( ; )</b> e os textos ficam entre <b>aspas</b>.</div>
+   <div data-demo="excelCrit" data-lbl="Experimente: veja o que cada fórmula pega"></div>`,
+   q: [
+    { id:'e8', tipo:'num', enun:'A célula A2 tem o valor <b>200</b>. Qual resultado aparece com a fórmula <code>=A2*10%</code>?', resp:20, dica:'Releia "1. Porcentagem": 10% de 50 é 5. Faça o mesmo raciocínio com 200.' },
+    { id:'e9', tipo:'num', enun:'Na planilha abaixo, que número aparece com a fórmula <code>=CONT.SE(C2:C6;"Pago")</code>?', grid:{A1:'Aluno',B1:'Mensalidade',C1:'Situação',A2:'Lia',B2:30,C2:'Pago',A3:'Rui',B3:30,C3:'Pendente',A4:'Gil',B4:30,C4:'Pago',A5:'Bia',B5:30,C5:'Pago',A6:'Téo',B6:30,C6:'Pendente'}, cols:3, rows:6, widths:[70,100,90], resp:3, dica:'Em "2. CONT.SE", veja que a função conta quantas células têm a palavra. No exemplo, toque em =CONT.SE e veja as células amarelas.' },
+    { id:'e10', tipo:'mc', enun:'Qual fórmula soma <b>apenas</b> os valores da coluna B cuja situação na coluna C é "Pago"?', ops:['=SOMASES(B2:B6;C2:C6;"Pago")','=CONT.SE(C2:C6;"Pago")','=MÉDIA(B2:B6)','=SOMA(C2:C6)'], c:0, dica:'Compare "2. CONT.SE" (conta) com "3. SOMASES" (soma). No exemplo, toque nas duas e compare os resultados.' }
+   ]}
+ ]},
+ppt: { nome:'PowerPoint', cor:'#c43e1c', soft:'#fbebe5', ic:'P', desc:'Slides, design e efeitos',
+ blocos: [
+ { titulo:'Conhecendo o PowerPoint',
+   rev:`<p>O <b>PowerPoint</b> serve para fazer <b>apresentações</b>. Uma apresentação é uma sequência de <b>slides</b>, como páginas que aparecem uma de cada vez na tela.</p>
+   <h3 id="p-partes">1. As partes da janela</h3>
+   <ul><li><b>Painel de miniaturas</b> (à esquerda): mostra <b>todos os slides</b> em ordem, pequenininhos.</li>
+   <li><b>Slide em edição</b> (no meio): o slide grande, onde você digita e coloca imagens.</li>
+   <li><b>Faixa de Opções</b> (em cima): as guias e os botões.</li></ul>
+   <h3 id="p-novo">2. Novo Slide e Layout</h3>
+   <p>Na guia <b>Página Inicial</b>:</p>
+   <ul><li><b>Novo Slide</b> adiciona mais um slide à apresentação.</li>
+   <li><b>Layout</b> muda a arrumação das caixas do slide:
+     <ul><li><b>Slide de Título</b>: título grande e subtítulo (bom para a capa).</li>
+     <li><b>Título e Conteúdo</b>: título em cima e uma <b>lista de tópicos</b> embaixo.</li>
+     <li><b>Em Branco</b>: slide vazio.</li></ul></li></ul>
+   <p>Para escrever, clique nas caixas tracejadas ("Clique para adicionar título"). Para pôr uma foto: guia <b>Inserir → Imagens</b>.</p>
+   <div data-demo="pptExplore" data-lbl="Experimente: crie slides e troque o layout"></div>`,
+   q: [
+    { id:'p1', tipo:'ui', enun:'Toque no botão que <b>adiciona um novo slide</b>.', mock:() => pptWin({slides:[{lay:'titulo',t:'Minha Cidade'}]}), ok:['novoslide'], dica:'Releia "2. Novo Slide e Layout" e teste os botões no exemplo.' },
+    { id:'p2', tipo:'ui', enun:'Toque no <b>painel de miniaturas</b> (onde aparecem todos os slides da apresentação).', mock:() => pptWin({slides:[{lay:'titulo',t:'Minha Cidade'},{lay:'conteudo',t:'Praias',items:['Iracema','Futuro']},{lay:'conteudo',t:'Comidas',items:['Baião','Tapioca']}], cur:1}), ok:['thumbs'], dica:'Veja "1. As partes da janela". No exemplo, crie alguns slides e observe onde eles aparecem pequenos.' },
+    { id:'p3', tipo:'mc', enun:'Você quer um slide com um título e uma <b>lista de tópicos</b> embaixo. Qual layout escolher?', ops:['Título e Conteúdo','Em Branco','Slide de Título','Nenhum: tem que desenhar tudo à mão'], c:0, dica:'A lista de layouts em "2. Novo Slide e Layout" diz para que serve cada um. Teste-os no exemplo.' }
+   ]},
+ { titulo:'Design e regras de ouro',
+   rev:`<h3 id="p-design">1. A guia Design e os temas</h3>
+   <p>Na guia <b>Design</b> ficam os <b>temas</b>: conjuntos prontos de fundo, cores e letras que combinam. Ao escolher um tema, ele é aplicado a <b>todos os slides de uma vez</b>.</p>
+   <div data-demo="pptDesign" data-lbl="Experimente: troque o tema"></div>
+   <h3 id="p-ouro">2. As regras de ouro de um bom slide</h3>
+   <ul><li><b>Pouco texto</b>: tópicos curtos, não parágrafos enormes. Quem apresenta fala; o slide só lembra as ideias.</li>
+   <li><b>Letra grande</b>: quem está no fundo da sala precisa conseguir ler.</li>
+   <li><b>Contraste</b>: letra escura em fundo claro, ou letra clara em fundo escuro.</li>
+   <li><b>Combinação</b>: use o mesmo tema em toda a apresentação.</li></ul>
+   <div data-demo="pptFix" data-lbl="Desafio: conserte o slide"></div>`,
+   q: [
+    { id:'p4', tipo:'ui', enun:'Toque na <b>guia</b> onde ficam os temas que mudam as cores e letras de todos os slides.', mock:() => pptWin({slides:[{lay:'titulo',t:'Reciclagem'}]}), ok:['tab-design'], dica:'O nome da guia está no título da parte 1 da revisão.' },
+    { id:'p5', tipo:'mc', enun:'Qual destes slides está <b>mais fácil de ler</b>?', slidesOps:true, ops:[
+      '<div class="mslide" style="background:#fff;color:#1f2328"><b style="font-size:15px">Reciclagem</b><div style="font-size:12px">• Separe o lixo<br>• Lave as embalagens<br>• Leve à coleta</div></div>',
+      '<div class="mslide" style="background:#fff;color:#ffe96b"><b style="font-size:15px">Reciclagem</b><div style="font-size:12px">• Separe o lixo<br>• Lave as embalagens</div></div>',
+      '<div class="mslide" style="background:#fff;color:#333"><b style="font-size:9px">Reciclagem</b><div style="font-size:5px;line-height:1.25">A reciclagem é um processo muito importante para o meio ambiente, que consiste em separar os resíduos sólidos de acordo com o material, lavar as embalagens antes de descartar e levar tudo até um ponto de coleta seletiva da cidade, evitando o acúmulo nos lixões e a poluição dos rios e mares.</div></div>',
+      '<div class="mslide" style="background:#2e7d32;color:#d32f2f"><b style="font-size:15px">Reciclagem</b><div style="font-size:12px">• Separe o lixo<br>• Lave as embalagens</div></div>'
+    ], c:0, dica:'Use as regras de ouro da parte 2 e o desafio "conserte o slide": pouco texto, letra grande e contraste.' },
+    { id:'p6', tipo:'mc', enun:'Qual destas é uma <b>regra de ouro</b> para fazer slides?', ops:['Usar tópicos curtos em vez de textos longos','Colocar o máximo de texto possível em cada slide','Usar letra bem pequena para caber tudo','Usar um tema diferente em cada slide'], c:0, dica:'Releia a lista "2. As regras de ouro de um bom slide".' }
+   ]},
+ { titulo:'Transições, animações e apresentação',
+   rev:`<h3 id="p-trans">1. Transição × Animação</h3>
+   <ul><li><b>Transição</b> (guia <b>Transições</b>): efeito que acontece na <b>troca de um slide para o próximo</b>.</li>
+   <li><b>Animação</b> (guia <b>Animações</b>): efeito num <b>objeto dentro do slide</b>: um título que entra voando, uma imagem que surge.</li></ul>
+   <p>Use com moderação: efeitos demais cansam quem assiste.</p>
+   <h3 id="p-apres">2. Apresentando</h3>
+   <p>Para mostrar em tela cheia desde o primeiro slide: guia <b>Apresentação de Slides → Do Começo</b>, ou aperte <span class="kbd">F5</span>. Para avançar, clique ou use a seta <span class="kbd">→</span>. Para sair, <span class="kbd">Esc</span>.</p>
+   <div data-demo="pptAnim" data-lbl="Experimente: transições, animações e Do Começo"></div>`,
+   q: [
+    { id:'p7', tipo:'match', enun:'Ligue cada recurso ao que ele faz.', pares:[['Transição','Efeito na troca de um slide para o próximo'],['Animação','Efeito em um texto ou imagem dentro do slide'],['Tema (guia Design)','Cores e letras combinando em todos os slides'],['Novo Slide','Adiciona mais um slide à apresentação']], dica:'Transição e Animação estão na parte 1 desta etapa; Tema e Novo Slide, nas etapas anteriores.' },
+    { id:'p8', tipo:'ui', enun:'Você quer que o <b>título</b> entre voando dentro do slide. Toque na <b>guia</b> certa.', mock:() => pptWin({slides:[{lay:'titulo',t:'Festa Junina'}]}), ok:['tab-anim'], dica:'Releia "1. Transição × Animação": qual delas mexe num objeto dentro do slide?' },
+    { id:'p9', tipo:'mc', enun:'Qual tecla começa a apresentação em tela cheia desde o primeiro slide?', ops:['F5','Esc','Delete','Shift'], c:0, dica:'Está em "2. Apresentando". Teste o botão "Do Começo" no exemplo.' },
+    { id:'p10', tipo:'order', enun:'Toque nos passos <b>na ordem certa</b> para criar e mostrar uma apresentação simples.', itens:['Abrir o PowerPoint e escolher Apresentação em Branco','Digitar o título no primeiro slide','Clicar em Novo Slide para criar o segundo slide','Apertar F5 para apresentar'], dica:'Pense no caminho das três etapas: começar, escrever, adicionar slides e, por último, apresentar.' }
+   ]}
+ ]}
+};
+const ORDEM = ['word','excel','ppt'];
+
+/* ============ ESTADO ============ */
+let S = null;
+function load(){ try { const v = localStorage.getItem(CFG.store); return v ? JSON.parse(v) : null; } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(CFG.store, JSON.stringify(S)); } catch(e){} }
+const app = $('#app');
+function setColor(p){ const P = PROVAS[p]; document.documentElement.style.setProperty('--c', P ? P.cor : '#2b579a'); document.documentElement.style.setProperty('--soft', P ? P.soft : '#e8eef8'); }
+function topbar(){
+  if(!S || !S.provas){ $('#top').classList.add('hide'); return; }
+  $('#top').classList.remove('hide');
+  $('#tNome').textContent = S.nome.split(' ')[0];
+  const p = S.provas[S.pi];
+  $('#tProva').textContent = p && !S.fim ? 'Prova de ' + PROVAS[p].nome : 'Resultado';
+  const tot = S.provas.length * 10; let feitas = 0;
+  S.provas.forEach(pp => feitas += Object.values(S.resp[pp] || {}).filter(r => r.done).length);
+  $('#tCont').textContent = `${feitas} de ${tot} questões`;
+  $('#tBar').style.width = (feitas / tot * 100) + '%';
+}
+function go(){ save(); topbar(); window.scrollTo(0, 0); render(); }
+
+/* ============ TELAS ============ */
+function render(){
+  if(!S) return telaInicio();
+  if(S.fim) return telaFinal();
+  const p = S.provas[S.pi]; setColor(p);
+  if(S.fase === 'intro') return telaIntro(p);
+  if(S.fase === 'rev') return telaRev(p, S.bi);
+  if(S.fase === 'q') return telaQ(p, S.bi, S.qi);
+  if(S.fase === 'fimbloco') return telaFimBloco(p, S.bi);
+}
+function telaInicio(){
+  setColor(null);
+  app.innerHTML = `
+  <div style="margin-top:18px"><span class="tag">Informática Básica · 2026.2</span>
+  <h1>Prova de Recuperação</h1>
+  <p class="mute" style="max-width:62ch">Cada prova tem 3 etapas. Em cada etapa você primeiro <b>revisa</b> o assunto, com explicação e exemplos para testar, e depois responde as <b>questões</b>. Se errar, ganha uma dica e mais uma chance.</p></div>
+  <div class="card">
+    <div class="field"><label for="iNome">Seu nome completo</label><input type="text" id="iNome" autocomplete="name" maxlength="100" placeholder="Ex.: Maria José da Silva"></div>
+    <div class="field"><label for="iTurma">Seu horário de aula</label><select id="iTurma"><option value="">Escolha…</option>${TURMAS.map(t => `<option>${t}</option>`).join('')}</select></div>
+    <fieldset><legend style="font-weight:700">Quais provas você vai fazer? <span class="mute small" style="font-weight:400">(pode marcar mais de uma)</span></legend>
+    <div class="choices">${ORDEM.map(k => { const P = PROVAS[k]; return `<label class="choice" style="--cc:${P.cor}"><input type="checkbox" value="${k}"><span class="ic" style="background:${P.cor}">${P.ic}</span><div><b>${P.nome}</b><br><span>${P.desc}</span></div></label>`; }).join('')}</div></fieldset>
+    <button class="btn pri" id="bIni" style="width:100%;margin-top:8px">Iniciar a prova</button>
+    <p class="err" id="eIni" role="alert"></p>
+  </div>
+  <div class="card"><h3 style="margin-top:0">Como funciona a nota</h3>
+  <ul style="margin:0;padding-left:1.2em"><li>Cada prova tem <b>10 questões</b> e vale <b>10 pontos</b>.</li>
+  <li>Acertou de primeira: <b>1 ponto</b>. Acertou na segunda chance: <b>meio ponto</b>.</li>
+  <li>Você pode reabrir a explicação da etapa quando quiser, pelo botão <b>📖 Rever a explicação</b>.</li>
+  <li>No final, o resultado é <b>enviado ao professor</b> e você salva um comprovante na pasta <b>Documentos</b>.</li></ul></div>
+  <div class="foot"><button id="bProf">Área do professor</button></div>`;
+  $('#bIni').onclick = () => {
+    const nome = $('#iNome').value.trim().replace(/\s+/g, ' '), turma = $('#iTurma').value;
+    const provas = $$('.choice input:checked').map(i => i.value);
+    const e = $('#eIni');
+    if(nome.split(' ').length < 2 || nome.length < 5) return e.textContent = 'Escreva seu nome completo (nome e sobrenome).';
+    if(!turma) return e.textContent = 'Escolha o seu horário de aula.';
+    if(!provas.length) return e.textContent = 'Marque pelo menos uma prova.';
+    S = { nome, turma, provas: ORDEM.filter(k => provas.includes(k)), pi:0, bi:0, qi:0, fase:'intro', resp:{}, t0:Date.now(), fim:false, enviado:false, salvo:false };
+    go();
+  };
+  $('#bProf').onclick = areaProf;
+}
+function telaIntro(p){
+  const P = PROVAS[p];
+  app.innerHTML = `<div class="card" style="margin-top:22px;border-top:6px solid ${P.cor}">
+    <span class="tag">Prova ${S.pi+1} de ${S.provas.length}</span>
+    <h1 style="color:${P.cor}">Prova de ${P.nome}</h1>
+    <p>Olá, <b>${esc(S.nome.split(' ')[0])}</b>! Esta prova tem <b>3 etapas</b>:</p>
+    <ol>${P.blocos.map(b => `<li><b>${b.titulo}</b> <span class="mute">(${b.q.length} questões)</span></li>`).join('')}</ol>
+    <div class="box">Em cada etapa: <b>leia a revisão</b> e <b>mexa nos exemplos</b>. Eles foram feitos para você testar à vontade. Depois venha para as questões.</div>
+    <button class="btn pri" id="bGo">Começar a etapa 1</button></div>`;
+  $('#bGo').onclick = () => { S.fase = 'rev'; S.bi = 0; go(); };
+}
+function stepsHTML(p, bi, emQ){
+  return `<div class="steps">${PROVAS[p].blocos.map((b, i) => `<span class="${i < bi ? 'ok' : i === bi ? 'on' : ''}">${i < bi ? '✓ ' : ''}Etapa ${i+1}</span>`).join('')}</div>`;
+}
+function telaRev(p, bi){
+  const P = PROVAS[p], B = P.blocos[bi];
+  app.innerHTML = `<div style="margin-top:16px">${stepsHTML(p, bi)}<span class="tag">Revisão · Etapa ${bi+1} de 3</span><h2>${B.titulo}</h2></div>
+    <div class="card rev">${B.rev}</div>
+    <div class="row"><button class="btn pri" id="bQ">Já revisei: ir para as questões (${B.q.length}) →</button></div>`;
+  initDemos(app);
+  $('#bQ').onclick = () => { S.fase = 'q'; S.qi = 0; go(); };
+}
+function numeroGeral(p, bi, qi){ let n = 0; for(let i=0;i<bi;i++) n += PROVAS[p].blocos[i].q.length; return n + qi + 1; }
+function telaQ(p, bi, qi){
+  const P = PROVAS[p], B = P.blocos[bi], q = B.q[qi];
+  S.resp[p] = S.resp[p] || {}; const R = S.resp[p][q.id] = S.resp[p][q.id] || {t:0, pts:0, done:false};
+  app.innerHTML = `<div style="margin-top:16px">${stepsHTML(p, bi)}<span class="tag">Questão ${numeroGeral(p, bi, qi)} de 10 · ${P.nome}</span></div>
+   <div class="card"><p class="qtxt">${q.enun}</p><div id="qw"></div><div id="qfb"></div>
+   <div class="row"><button class="btn pri" id="bOk">Confirmar resposta</button><button class="btn" id="bRev">📖 Rever a explicação</button></div></div>`;
+  const W = WIDGETS[q.tipo](q, $('#qw'));
+  const fb = $('#qfb'), bOk = $('#bOk');
+  const lock = () => { $('#qw').style.pointerEvents = 'none'; $('#qw').style.opacity = .85; };
+  const showNext = () => { bOk.textContent = qi+1 < B.q.length ? 'Próxima questão →' : 'Concluir etapa →'; bOk.onclick = () => { if(qi+1 < B.q.length){ S.qi++; } else { S.fase = 'fimbloco'; } go(); }; };
+  if(R.done){ lock(); fb.innerHTML = `<div class="fb neu">Resposta já registrada.</div>`; showNext(); }
+  else if(R.t === 1){ fb.innerHTML = `<div class="fb">Ainda não. <b>Dica:</b> ${q.dica}<br><span class="small">Você tem mais uma chance (vale meio ponto).</span></div>`; }
+  bOk.onclick = () => {
+    const v = W.get();
+    if(v === null){ fb.innerHTML = `<div class="fb neu">${W.falta || 'Responda antes de confirmar.'}</div>`; return; }
+    const res = W.check(v); R.t++;
+    if(res.ok){ R.pts = R.t === 1 ? 1 : 0.5; R.done = true; fb.innerHTML = `<div class="fb ok">✅ Certo! ${R.t === 1 ? '+1 ponto.' : '+½ ponto.'}</div>`; lock(); showNext(); }
+    else if(R.t === 1){ fb.innerHTML = `<div class="fb">Ainda não${res.parcial ? ` (${res.parcial})` : ''}. <b>Dica:</b> ${q.dica}<br><span class="small">Você tem mais uma chance (vale meio ponto). Toque em 📖 Rever a explicação se precisar.</span></div>`; }
+    else { R.pts = 0; R.done = true; fb.innerHTML = `<div class="fb neu">Resposta registrada. Vamos seguir. Depois, vale revisar este ponto com calma.</div>`; lock(); showNext(); }
+    save(); topbar();
+  };
+  $('#bRev').onclick = () => abrirRev(p, bi);
+}
+function telaFimBloco(p, bi){
+  const P = PROVAS[p], last = bi === P.blocos.length - 1;
+  const lastProva = S.pi === S.provas.length - 1;
+  app.innerHTML = `<div class="card" style="margin-top:22px;text-align:center">${stepsHTML(p, bi+1)}
+    <h2>Etapa ${bi+1} concluída! 🎉</h2>
+    <p class="mute">${last ? `Você terminou a prova de <b>${P.nome}</b>.` : `Próxima etapa: <b>${P.blocos[bi+1].titulo}</b>.`}</p>
+    <button class="btn pri" id="bNext">${!last ? 'Ir para a revisão da etapa ' + (bi+2) : lastProva ? 'Ver resultado e enviar ao professor' : 'Começar a prova de ' + PROVAS[S.provas[S.pi+1]].nome}</button></div>`;
+  $('#bNext').onclick = () => {
+    if(!last){ S.bi++; S.fase = 'rev'; }
+    else if(!lastProva){ S.pi++; S.bi = 0; S.qi = 0; S.fase = 'intro'; }
+    else { S.fim = true; S.t1 = Date.now(); }
+    go();
+  };
+}
+function abrirRev(p, bi){
+  const B = PROVAS[p].blocos[bi];
+  $('#mBody').innerHTML = `<span class="tag">Revisão · Etapa ${bi+1}</span><h2>${B.titulo}</h2><div class="rev">${B.rev}</div><div class="row"><button class="btn pri" id="mBack">Voltar para a questão</button></div>`;
+  initDemos($('#mBody'));
+  $('#modal').classList.remove('hide'); $('#modal').scrollTop = 0; document.body.style.overflow = 'hidden';
+  $('#mBack').onclick = fecharRev;
+}
+function fecharRev(){ $('#modal').classList.add('hide'); $('#mBody').innerHTML = ''; document.body.style.overflow = ''; }
+$('#mClose').onclick = fecharRev;
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && !$('#modal').classList.contains('hide') && !document.querySelector('.showov')) fecharRev(); });
+
+/* ============ TIPOS DE QUESTÃO ============ */
+const PAIRC = ['#1d5fa8','#c43e1c','#1e7d3a','#8a3fbf','#b07a00'];
+const WIDGETS = {
+  mc(q, el){
+    const ord = shuffle(q.ops.map((o, i) => i)); let sel = null;
+    el.innerHTML = `<div class="opts" ${q.slidesOps ? 'style="grid-template-columns:repeat(2,minmax(0,1fr))"' : ''}>${ord.map((i, n) => `<button class="opt" data-i="${i}" ${q.slidesOps ? 'style="flex-direction:column;align-items:stretch"' : ''}><span class="l">${'ABCD'[n]}</span>${q.slidesOps ? q.ops[i] : `<span>${esc(q.ops[i])}</span>`}</button>`).join('')}</div>`;
+    el.addEventListener('click', e => { const b = e.target.closest('.opt'); if(!b) return; $$('.opt', el).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel = +b.dataset.i; });
+    return { get: () => sel, check: v => ({ok: v === q.c}), falta:'Escolha uma das alternativas.' };
+  },
+  match(q, el){
+    const L = q.pares.map((p, i) => i), Rr = shuffle(q.pares.map((p, i) => i));
+    const link = {}; let pick = null;
+    el.innerHTML = `<p class="pick-hint">Toque em um item da esquerda e depois no par dele na direita. Para desfazer, toque de novo no item.</p>
+      <div class="match"><div class="col">${L.map(i => `<button class="mi" data-l="${i}">${esc(q.pares[i][0])}</button>`).join('')}</div>
+      <div class="col">${Rr.map(i => `<button class="mi" data-r="${i}">${esc(q.pares[i][1])}</button>`).join('')}</div></div>`;
+    const paint = () => {
+      $$('.mi', el).forEach(m => { m.removeAttribute('data-p'); m.classList.remove('pick'); m.style.removeProperty('--pc'); });
+      let n = 0;
+      Object.entries(link).forEach(([l, r]) => { const c = PAIRC[n % PAIRC.length]; n++;
+        [$(`[data-l="${l}"]`, el), $(`[data-r="${r}"]`, el)].forEach(m => { m.dataset.p = 1; m.dataset.n = n; m.style.setProperty('--pc', c); }); });
+      if(pick) $(`[data-${pick.s}="${pick.i}"]`, el).classList.add('pick');
+    };
+    el.addEventListener('click', e => {
+      const m = e.target.closest('.mi'); if(!m) return;
+      const s = m.dataset.l !== undefined ? 'l' : 'r', i = m.dataset[s];
+      const linkedL = s === 'l' ? (link[i] !== undefined ? i : null) : Object.keys(link).find(k => link[k] == i);
+      if(linkedL != null){ delete link[linkedL]; pick = null; paint(); return; }
+      if(!pick || pick.s === s){ pick = {s, i}; paint(); return; }
+      const l = s === 'l' ? i : pick.i, r = s === 'r' ? i : pick.i;
+      link[l] = r; pick = null; paint();
+    });
+    return { get: () => Object.keys(link).length === q.pares.length ? {...link} : null,
+      check: v => { const c = Object.entries(v).filter(([l, r]) => l == r).length; return {ok: c === q.pares.length, parcial: `${c} de ${q.pares.length} ligações certas`}; },
+      falta:'Ligue todos os itens antes de confirmar.' };
+  },
+  order(q, el){
+    let ord; do { ord = shuffle(q.itens.map((x, i) => i)); } while(ord.every((v, i) => v === i));
+    let seq = [];
+    el.innerHTML = `<p class="pick-hint">Toque nos passos na ordem: primeiro o 1º, depois o 2º… Para corrigir, toque num passo já numerado.</p><div class="ord">${ord.map(i => `<button class="oi" data-i="${i}"><span class="n"></span><span>${esc(q.itens[i])}</span></button>`).join('')}</div>`;
+    const paint = () => $$('.oi', el).forEach(b => { const k = seq.indexOf(+b.dataset.i); b.classList.toggle('on', k >= 0); $('.n', b).textContent = k >= 0 ? k+1 : ''; });
+    el.addEventListener('click', e => { const b = e.target.closest('.oi'); if(!b) return; const i = +b.dataset.i; const k = seq.indexOf(i); if(k >= 0) seq = seq.slice(0, k); else seq.push(i); paint(); });
+    return { get: () => seq.length === q.itens.length ? seq.slice() : null, check: v => ({ok: v.every((x, i) => x === i)}), falta:'Numere todos os passos antes de confirmar.' };
+  },
+  ui(q, el){
+    let sel = null;
+    el.innerHTML = `<div class="ui-q">${q.mock()}</div><p class="pick-hint">Toque no lugar certo da janela. A parte escolhida fica marcada de amarelo.</p>`;
+    $$('select,input', el).forEach(x => x.tabIndex = -1);
+    el.addEventListener('click', e => { const t = e.target.closest('[data-k]'); if(!t || !el.contains(t)) return; e.preventDefault(); $$('.chosen', el).forEach(x => x.classList.remove('chosen')); t.classList.add('chosen'); sel = t.dataset.k; });
+    return { get: () => sel, check: v => ({ok: q.ok.includes(v)}), falta:'Toque em uma parte da janela antes de confirmar.' };
+  },
+  cell(q, el){
+    let sel = null;
+    el.innerHTML = `<div class="ui-q">${excelWin({}, {cols:5, rows:6})}</div><p class="pick-hint">Toque na célula. Ela fica marcada de amarelo.</p>`;
+    $('[data-k=namebox]', el).textContent = '';
+    el.addEventListener('click', e => { const t = e.target.closest('td[data-ref]'); if(!t) return; $$('.chosen', el).forEach(x => x.classList.remove('chosen')); t.classList.add('chosen'); sel = t.dataset.ref; });
+    return { get: () => sel, check: v => ({ok: v === q.ok}), falta:'Toque em uma célula antes de confirmar.' };
+  },
+  num(q, el){
+    el.innerHTML = (q.grid ? `<div style="max-width:420px;margin-bottom:14px">${excelWin(q.grid, {cols:q.cols, rows:q.rows, widths:q.widths})}</div>` : '') + `<label class="small mute" for="numIn">Sua resposta (só o número):</label><br><input class="numin" id="numIn" inputmode="decimal" autocomplete="off">`;
+    if(q.grid){ $$('td[data-ref]', el).forEach(td => { const v = q.grid[td.dataset.ref]; td.textContent = v === undefined ? '' : fmtN(v); td.classList.toggle('n', typeof v === 'number'); if(/^[A-Z]1$/.test(td.dataset.ref) && v !== undefined) td.classList.add('h'); if(v === '?') { td.style.background = '#fff3c4'; td.style.textAlign = 'center'; td.style.fontWeight = '700'; } }); $('[data-k=namebox]', el).textContent = ''; }
+    return { get: () => { const s = $('#numIn', el).value.trim().replace(/\s/g, '').replace(/^R\$/i, ''); if(!s) return null; const n = parseFloat(s.replace(/\.(?=\d{3}\b)/g, '').replace(',', '.')); return isNaN(n) ? null : n; },
+      check: v => ({ok: Math.abs(v - q.resp) < 0.001}), falta:'Digite um número antes de confirmar.' };
+  }
+};
+
+/* ============ RESULTADO, ENVIO E COMPROVANTE ============ */
+function nota(p){ return Object.values(S.resp[p] || {}).reduce((s, r) => s + (r.pts || 0), 0); }
+function resumo(){
+  return S.provas.map(p => PROVAS[p].nome + ': ' + PROVAS[p].blocos.flatMap(b => b.q).map((q, i) => { const r = (S.resp[p] || {})[q.id] || {}; return `${i+1}${r.pts === 1 ? '✓' : r.pts === 0.5 ? '½' : '✗'}`; }).join(' ')).join(' | ');
+}
+function minutos(){ return Math.max(1, Math.round(((S.t1 || Date.now()) - S.t0) / 60000)); }
+function payload(){
+  const nt = p => S.provas.includes(p) ? nota(p) : null;
+  return { nome:S.nome, turma:S.turma, provas:S.provas.map(p => PROVAS[p].nome).join(', '), nota_word:nt('word'), nota_excel:nt('excel'), nota_powerpoint:nt('ppt'), tempo_min:Math.min(999, minutos()),
+    detalhes:{ resumo:resumo(), respostas:S.resp, inicio:new Date(S.t0).toISOString(), versao:'recup-2026.2-v1' } };
+}
+async function enviar(){
+  const r = await fetch(CFG.url + '/rest/v1/recuperacao_informatica', { method:'POST', headers:{ 'apikey':CFG.key, 'Content-Type':'application/json', 'Prefer':'return=minimal' }, body:JSON.stringify(payload()) });
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+  S.enviado = true; S.enviadoEm = Date.now(); save();
+}
+function comprovante(){
+  const d = new Date(S.t1 || Date.now());
+  let t = `COMPROVANTE · PROVA DE RECUPERAÇÃO · INFORMÁTICA BÁSICA 2026.2\r\nSecretaria de Cultura do Eusébio · Prof. Adauto\r\n\r\n`;
+  t += `Aluno: ${S.nome}\r\nHorário: ${S.turma}\r\nData: ${d.toLocaleString('pt-BR')}\r\nTempo de prova: ${minutos()} min\r\n\r\n`;
+  S.provas.forEach(p => {
+    t += `PROVA DE ${PROVAS[p].nome.toUpperCase()}: NOTA ${fmtN(nota(p))} de 10\r\n`;
+    PROVAS[p].blocos.flatMap(b => b.q).forEach((q, i) => { const r = (S.resp[p] || {})[q.id] || {}; t += `  Questão ${i+1}: ${r.pts === 1 ? 'acertou (1 ponto)' : r.pts === 0.5 ? 'acertou na 2ª chance (0,5 ponto)' : 'não acertou (0 ponto)'}\r\n`; });
+    t += `\r\n`;
+  });
+  t += `Envio ao professor: ${S.enviado ? 'ENVIADO em ' + new Date(S.enviadoEm).toLocaleString('pt-BR') : 'NÃO ENVIADO (mostre este arquivo ao professor)'}\r\n`;
+  return t;
+}
+function nomeArquivo(){ const slug = S.nome.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, ''); return `Recuperacao_Informatica_${slug}.txt`; }
+async function salvarTxt(){
+  const txt = '﻿' + comprovante(), nome = nomeArquivo(), st = $('#stSalvo');
+  if(window.showSaveFilePicker){
+    try {
+      const h = await window.showSaveFilePicker({ suggestedName:nome, startIn:'documents', types:[{ description:'Arquivo de texto', accept:{'text/plain':['.txt']} }] });
+      const w = await h.createWritable(); await w.write(txt); await w.close();
+      S.salvo = true; save(); st.className = 'status ok'; st.innerHTML = `✅ Comprovante salvo: <b>${esc(h.name)}</b>`; return;
+    } catch(e){ if(e && e.name === 'AbortError'){ st.className = 'status bad'; st.textContent = 'Você cancelou. Toque no botão de novo e clique em Salvar na pasta Documentos.'; return; } }
+  }
+  const url = URL.createObjectURL(new Blob([txt], {type:'text/plain;charset=utf-8'}));
+  const a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+  S.salvo = true; save(); st.className = 'status ok'; st.innerHTML = `✅ Arquivo <b>${esc(nome)}</b> baixado. Se ele foi para a pasta <b>Downloads</b>, mova-o para <b>Documentos</b>.`;
+}
+function telaFinal(){
+  setColor(null); topbar();
+  const media = S.provas.map(nota);
+  app.innerHTML = `<div style="margin-top:18px"><span class="tag">Resultado</span><h1>Prova concluída, ${esc(S.nome.split(' ')[0])}!</h1></div>
+  <div class="res">${S.provas.map(p => `<div class="r" style="--rc:${PROVAS[p].cor}"><span>Prova de <b style="font-size:inherit">${PROVAS[p].nome}</b></span><b>${fmtN(nota(p))} <span class="small mute">/ 10</span></b></div>`).join('')}</div>
+  <div class="card"><h3 style="margin-top:0">1. Envio ao professor</h3><div id="stEnvio" class="status wait">Enviando…</div><button class="btn hide" id="bReenv">Tentar enviar de novo</button>
+  <h3>2. Comprovante na pasta Documentos</h3><p class="small mute">Toque no botão. Na janela que abrir, confira se a pasta é <b>Documentos</b> e clique em <b>Salvar</b>.</p>
+  <button class="btn pri" id="bSalvar">💾 Salvar comprovante em Documentos</button><div id="stSalvo" class="${S.salvo ? 'status ok' : 'hide'}">${S.salvo ? '✅ Comprovante já salvo.' : ''}</div>
+  <div class="box" style="margin-top:18px">Quando os dois itens estiverem com ✅, avise o professor. Não feche esta página antes disso.</div>
+  <button class="btn hide" id="bLib" style="width:100%;margin-top:6px">✔ Terminei: liberar o computador para o próximo aluno</button></div>
+  <div class="foot"><button id="bProf">Área do professor</button></div>`;
+  const st = $('#stEnvio'), br = $('#bReenv'), bl = $('#bLib');
+  const libera = () => bl.classList.toggle('hide', !(S.enviado && S.salvo));
+  const tentar = async () => {
+    st.className = 'status wait'; st.textContent = 'Enviando…'; br.classList.add('hide');
+    try { await enviar(); st.className = 'status ok'; st.textContent = '✅ Resultado enviado ao professor.'; }
+    catch(e){ st.className = 'status bad'; st.innerHTML = '❌ Não foi possível enviar agora (verifique a internet). Toque em "Tentar enviar de novo". Se não der, salve o comprovante e mostre ao professor.'; br.classList.remove('hide'); }
+    libera();
+  };
+  if(S.enviado){ st.className = 'status ok'; st.textContent = '✅ Resultado enviado ao professor.'; } else tentar();
+  br.onclick = tentar;
+  $('#bSalvar').onclick = async () => { await salvarTxt(); libera(); };
+  libera();
+  bl.onclick = () => { if(!confirm('Liberar o computador? Sua prova já foi enviada e salva.')) return; try { localStorage.removeItem(CFG.store); } catch(e){} S = null; $('#top').classList.add('hide'); render(); window.scrollTo(0, 0); };
+  $('#bProf').onclick = areaProf;
+}
+function areaProf(){
+  const s = prompt('Senha do professor:');
+  if(s === null) return;
+  if(s !== CFG.senha){ alert('Senha incorreta.'); return; }
+  if(confirm('Apagar a prova deste computador e voltar para a tela inicial (para o próximo aluno)?' + (S && S.fim && !S.enviado ? '\n\nATENÇÃO: o resultado deste aluno AINDA NÃO FOI ENVIADO.' : ''))){
+    try { localStorage.removeItem(CFG.store); } catch(e){}
+    S = null; $('#top').classList.add('hide'); render(); window.scrollTo(0, 0);
+  }
+}
+
+/* ============ INÍCIO ============ */
+S = load();
+if(S && !S.provas) S = null;
+topbar(); render();
+</script>
+</body>
+</html>
