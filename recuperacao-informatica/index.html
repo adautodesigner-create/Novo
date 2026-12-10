@@ -233,6 +233,9 @@ const CFG = {
   url: 'https://kcnpckeesbimweztlrgc.supabase.co',
   key: 'sb_publishable_3rSWXm564FKdKc57jaQ1Dw_QeJK_0lM',
   senha: 'naec2026',
+  /* senha de acesso à página (guardada só como impressão digital SHA-256) */
+  acessoHash: '19799196d8927ebff8dbbb83cec8765eba497869ec40e18a809689ea75b9e184',
+  acessoHoras: 12,
   store: 'recup-informatica-2026-2'
 };
 const TURMAS = ['Terça 08h às 10h','Terça 10h às 12h','Quarta 08h às 10h','Quinta 08h às 10h','Quinta 10h às 12h','Sexta 08h às 10h','Sexta 10h às 12h','Quarta 13h às 15h (Informática 2)','Outro horário'];
@@ -1227,7 +1230,45 @@ function topbar(){
 function go(){ save(); topbar(); window.scrollTo(0, 0); render(); }
 
 /* ============ TELAS ============ */
+/* ============ PORTA DE ENTRADA (senha de acesso) ============ */
+const ACESSO_KEY = CFG.store + '-acesso';
+function liberado(){ try { const t = +localStorage.getItem(ACESSO_KEY); return t && Date.now() - t < CFG.acessoHoras * 3600000; } catch(e){ return false; } }
+async function hashTxt(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+function telaSenha(){
+  setColor(null); $('#top').classList.add('hide');
+  app.innerHTML = `
+  <div style="margin-top:22px"><span class="tag">Secretaria de Cultura do Eusébio · 2026.2</span>
+  <h1>Provas de Recuperação de Informática</h1>
+  <p class="mute" style="max-width:64ch">Página do <b>Prof. Adauto Neto</b> para as provas de recuperação das turmas de <b>Informática Básica</b> (Word, Excel e PowerPoint) e de <b>Informática 2</b> (Excel intermediário).</p></div>
+  <div class="card"><h3 style="margin-top:0">Para que serve esta página</h3>
+  <ul style="margin:0;padding-left:1.2em">
+    <li>Cada prova <b>ensina antes de perguntar</b>: primeiro uma revisão com explicações e exemplos para testar, depois as questões.</li>
+    <li>Ao terminar, o resultado é <b>enviado ao professor</b> automaticamente, e o aluno salva um <b>comprovante</b>.</li>
+    <li>É usada apenas pelos alunos das turmas, com a autorização do professor.</li>
+  </ul></div>
+  <div class="card" style="border-top:6px solid #2b579a">
+    <h3 style="margin-top:0">🔒 Acesso restrito</h3>
+    <p>Para entrar, digite a <b>senha de acesso</b> que o professor passou em sala.</p>
+    <div class="field" style="margin-bottom:6px"><label for="iSenha">Senha de acesso</label>
+      <input type="password" id="iSenha" autocomplete="off" autocapitalize="off" spellcheck="false" style="min-height:48px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);font-size:17px;max-width:320px"></div>
+    <button class="btn pri" id="bEntrar">Entrar</button>
+    <p class="err" id="eSenha" role="alert"></p>
+  </div>`;
+  const entrar = async () => {
+    const v = $('#iSenha').value.trim(), e = $('#eSenha');
+    if(!v){ e.textContent = 'Digite a senha.'; return; }
+    let h = '';
+    try { h = await hashTxt(v.toLowerCase()); } catch(err){ e.textContent = 'Este navegador não conseguiu conferir a senha. Tente pelo Chrome.'; return; }
+    if(h !== CFG.acessoHash){ e.textContent = 'Senha incorreta. Confira com o professor.'; $('#iSenha').select(); return; }
+    try { localStorage.setItem(ACESSO_KEY, String(Date.now())); } catch(err){}
+    render(); window.scrollTo(0, 0);
+  };
+  $('#bEntrar').onclick = entrar;
+  $('#iSenha').addEventListener('keydown', ev => { if(ev.key === 'Enter') entrar(); });
+}
+
 function render(){
+  if(!liberado() && !(S && !S.fim)) return telaSenha();
   if(!S) return telaInicio();
   if(S.fim) return telaFinal();
   const p = S.provas[S.pi]; setColor(p);
