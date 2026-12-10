@@ -302,7 +302,7 @@ function excelWin(cells, {cols=4, rows=6, nome='Pasta1', fx=false, widths} = {})
   let h = `<div class="win w-excel">
     <div class="wt" data-k="titulo"><span>${nome} - Excel</span><span>— ☐ ✕</span></div>
     <div data-k="ribbon"><div class="tabs">${['Arquivo','Página Inicial','Inserir','Fórmulas','Dados'].map((n,i)=>`<span class="${i===1?'on':''}" data-k="tab-${i}">${n}</span>`).join('')}</div></div>
-    <div class="fx"><div class="nbox" data-k="namebox">A1</div><span class="fxl">fx</span><input class="fxin" data-k="fxbar" ${fx?'':'readonly'} aria-label="Barra de fórmulas"></div>
+    <div class="fx"><div class="nbox" data-k="namebox">A1</div><span class="fxl">fx</span><input class="fxin" data-k="fxbar" ${fx?'':'readonly'} aria-label="Barra de fórmulas" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done"></div>
     <div class="gridw"><table class="g"><thead><tr><th class="r"></th>`;
   for(let c=0;c<cols;c++) h += `<th class="c" data-k="col-${LET[c]}" style="${widths&&widths[c]?'width:'+widths[c]+'px':''}">${LET[c]}</th>`;
   h += `</tr></thead><tbody>`;
@@ -379,7 +379,7 @@ function expandRange(a, b){
 }
 const norm = s => String(s).toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 function evalFormula(src, get){
-  const s = src.trim().replace(/^=/, '');
+  const s = src.trim().replace(/[\u201C\u201D\u201E\u201F\u2033\u00AB\u00BB]/g, '"').replace(/[\u2018\u2019]/g, "'").replace(/^=/, '');
   const toks = []; let i = 0;
   while(i < s.length){
     const c = s[i];
